@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
+import SystemHealth from "../components/SystemHealth";
 import ThemeToggle from "../components/ThemeToggle";
 import Sidebar from "./Sidebar";
 import { pages } from "./navigation";
@@ -111,6 +112,7 @@ export default function DashboardLayout({ session, exit }) {
             Workspace <ChevronRight size={15} />
           </span>
           <b>{pages[tab].title}</b>
+          <SystemHealth />
           <ThemeToggle />
           <button
             className="account"

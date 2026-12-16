@@ -147,3 +147,45 @@ article {
   box-shadow: 0 2px 4px #132e2903;
   min-width: 0;
 }
+
+.healthButton {
+  margin-left: auto;
+  font-size: 12px;
+  min-height: 34px;
+  color: var(--muted);
+  padding: 0 10px;
+  gap: 8px;
+}
+.healthButton i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--other);
+}
+.healthButton.Ready i {
+  background: var(--safe);
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.healthButton.Degraded i {
+  background: var(--caution);
+}
+.healthButton svg {
+  display: none;
+}
+.healthDialog + .theme {
+  margin-left: 0;
+}
+.healthDialog .outline {
+  margin-top: 18px;
+}
+.healthDialog dl > div {
+  padding: 5px 0;
+}
+@media (max-width: 800px) {
+  .healthButton span {
+    display: none;
+  }
+  .healthButton svg {
+    display: block;
+  }
+}

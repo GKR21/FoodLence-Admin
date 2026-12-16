@@ -71,3 +71,39 @@ export function getFeedback(tokens, status, page, signal) {
 export function reviewFeedback(tokens, id, body) {
   return api("admin/feedback/" + id + "/review", tokens, body);
 }
+
+export async function getReadiness(signal) {
+  const response = await fetch(apiOrigin + "/health/ready", {
+    signal,
+    cache: "no-store",
+    credentials: "omit",
+  });
+  if (!response.ok && response.status !== 503)
+    throw new Error("Health unavailable");
+  const data = await response.json();
+  // Only expose known public fields. Diagnostics can include internal exceptions.
+  const connected = data.database?.connected;
+  return {
+    status:
+      response.status === 503 || data.status === "degraded"
+        ? "Degraded"
+        : data.status === "ready"
+          ? "Ready"
+          : "Unavailable",
+    database:
+      connected === true
+        ? "Connected"
+        : connected === false
+          ? "Disconnected"
+          : null,
+    model:
+      typeof data.ml_model_version === "string" ? data.ml_model_version : null,
+    engine:
+      data.engine_mode === "ml_hybrid"
+        ? "Hybrid"
+        : data.engine_mode === "kb_deterministic"
+          ? "Knowledge base"
+          : null,
+    timestamp: data.timestamp,
+  };
+}

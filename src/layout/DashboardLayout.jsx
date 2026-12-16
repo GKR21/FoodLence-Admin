@@ -19,11 +19,15 @@ import ScanActivityPage from "../pages/ScanActivityPage";
 import PredictionsPage from "../pages/PredictionsPage";
 import KnowledgePage from "../pages/KnowledgePage";
 import ModelQualityPage from "../pages/ModelQualityPage";
+import FeedbackPage from "../pages/FeedbackPage";
+import { getCatalog } from "../api/admin";
 export default function DashboardLayout({ session, exit }) {
   const {
     revision,
     monitor,
     changeMonitor,
+    feedback,
+    changeFeedback,
     tab,
     select,
     days,
@@ -39,6 +43,15 @@ export default function DashboardLayout({ session, exit }) {
   );
   const [drawer, show] = useState(false);
   const [profile, menu] = useState(false);
+  const [catalog, setCatalog] = useState([]);
+  useEffect(() => {
+    if (tab !== "feedback") return;
+    const ctl = new AbortController();
+    getCatalog(session.tokens, ctl.signal)
+      .then((v) => setCatalog(v.ingredients))
+      .catch(() => {});
+    return () => ctl.abort();
+  }, [tab, session.tokens]);
   const name = session.user.display_name;
   const scans = tab === "overview" || tab === "scans" || tab === "predictions";
   function open(i) {
@@ -191,6 +204,16 @@ export default function DashboardLayout({ session, exit }) {
             />
           ) : tab === "quality" ? (
             <ModelQualityPage />
+          ) : tab === "feedback" ? (
+            <FeedbackPage
+              data={data}
+              filter={feedback}
+              change={changeFeedback}
+              tokens={session.tokens}
+              ingredients={catalog}
+              exit={exit}
+              saved={reload}
+            />
           ) : error ? (
             <article role="alert">
               {error}

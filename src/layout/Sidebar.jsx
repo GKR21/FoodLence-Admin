@@ -28,6 +28,7 @@ export default function Sidebar({ tab, open, exit }) {
         <small>INTELLIGENCE</small>
         {nav("quality")}
         {nav("predictions")}
+        {nav("feedback")}
         <small>KNOWLEDGE BASE</small>
         {nav("ingredients")}
         {nav("allergens")}

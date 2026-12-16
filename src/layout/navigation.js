@@ -7,6 +7,7 @@ import {
   Users,
   Activity,
   ScanSearch,
+  MessageSquareWarning,
   ChartNoAxesCombined,
 } from "lucide-react";
 export const pages = {
@@ -29,6 +30,11 @@ export const pages = {
     title: "Prediction monitor",
     icon: ScanSearch,
     description: "Saved scan signals and unmatched ingredients.",
+  },
+  feedback: {
+    title: "User feedback",
+    icon: MessageSquareWarning,
+    description: "Review user-reported ingredient predictions.",
   },
   ingredients: {
     kb: true,

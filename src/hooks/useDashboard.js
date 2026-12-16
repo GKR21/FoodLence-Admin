@@ -1,6 +1,11 @@
 import { pages } from "../layout/navigation";
 import { useState, useEffect } from "react";
-import { getOverview, searchUsers, getPredictions } from "../api/admin";
+import {
+  getOverview,
+  searchUsers,
+  getPredictions,
+  getFeedback,
+} from "../api/admin";
 export default function useDashboard(session, exit) {
   const [tab, select] = useState("overview");
   const [days, range] = useState(7);
@@ -10,6 +15,7 @@ export default function useDashboard(session, exit) {
     kind: "all",
     page: 1,
   });
+  const [feedback, setFeedback] = useState({ status: "pending", page: 1 });
   const [data, update] = useState(session.overview);
   const [error, fail] = useState("");
   const [revision, refresh] = useState(0);
@@ -25,11 +31,13 @@ export default function useDashboard(session, exit) {
     if (!revision || pages[tab].kb || tab === "quality") return;
     const controller = new AbortController();
     const request =
-      tab === "predictions"
-        ? getPredictions(tokens, days, monitor, controller.signal)
-        : tab === "users"
-          ? searchUsers(tokens, filter, controller.signal)
-          : getOverview(tokens, days, controller.signal);
+      tab === "feedback"
+        ? getFeedback(tokens, feedback.status, feedback.page, controller.signal)
+        : tab === "predictions"
+          ? getPredictions(tokens, days, monitor, controller.signal)
+          : tab === "users"
+            ? searchUsers(tokens, filter, controller.signal)
+            : getOverview(tokens, days, controller.signal);
     request
       .then((value) => {
         if (!controller.signal.aborted) update(value);
@@ -40,7 +48,7 @@ export default function useDashboard(session, exit) {
         else fail("Unable to load data. Try refreshing.");
       });
     return () => controller.abort();
-  }, [revision, tab, days, filter, monitor]);
+  }, [revision, tab, days, filter, monitor, feedback]);
   function reload() {
     update(null);
     fail("");
@@ -58,10 +66,16 @@ export default function useDashboard(session, exit) {
     range(value);
     setMonitor((current) => ({ ...current, page: 1 }));
   }
+  function changeFeedback(fields) {
+    setFeedback((current) => ({ ...current, page: 1, ...fields }));
+    reload();
+  }
   return {
     revision,
     monitor,
     changeMonitor,
+    feedback,
+    changeFeedback,
     tab,
     select,
     days,

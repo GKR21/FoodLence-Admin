@@ -60,3 +60,14 @@ export function getHistory(tokens, before, signal) {
 export function saveKnowledge(tokens, body) {
   return api("admin/kb/changes", tokens, body);
 }
+export function getFeedback(tokens, status, page, signal) {
+  return api(
+    "admin/feedback?status=" + status + "&page=" + page,
+    tokens,
+    undefined,
+    signal,
+  );
+}
+export function reviewFeedback(tokens, id, body) {
+  return api("admin/feedback/" + id + "/review", tokens, body);
+}

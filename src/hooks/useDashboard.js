@@ -44,8 +44,10 @@ export default function useDashboard(session, exit) {
       })
       .catch((e) => {
         if (controller.signal.aborted) return;
-        if ([401, 403].includes(e.status)) exit("Access expired or revoked.");
-        else fail("Unable to load data. Try refreshing.");
+        if (e.status === 401) exit("Session expired. Sign in again.");
+        else if (e.status === 403) exit("Administrator access required.");
+        else if (e.status === 422) fail("Invalid selection. Check your filters.");
+        else fail("Unable to load " + pages[tab].title.toLowerCase() + ".");
       });
     return () => controller.abort();
   }, [revision, tab, days, filter, monitor, feedback]);

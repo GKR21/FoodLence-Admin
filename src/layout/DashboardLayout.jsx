@@ -204,6 +204,15 @@ export default function DashboardLayout({ session, exit }) {
             />
           ) : tab === "quality" ? (
             <ModelQualityPage />
+          ) : error ? (
+            <article className="row" role="alert">
+              {error}
+              <button className="outline" onClick={reload}>Retry</button>
+            </article>
+          ) : !data ? (
+            <div className="skeleton" role="status">
+              Loading…
+            </div>
           ) : tab === "feedback" ? (
             <FeedbackPage
               data={data}
@@ -214,15 +223,6 @@ export default function DashboardLayout({ session, exit }) {
               exit={exit}
               saved={reload}
             />
-          ) : error ? (
-            <article role="alert">
-              {error}
-              <button onClick={reload}>Retry</button>
-            </article>
-          ) : !data ? (
-            <div className="skeleton" role="status">
-              Loading…
-            </div>
           ) : tab === "predictions" ? (
             <PredictionsPage
               data={data}

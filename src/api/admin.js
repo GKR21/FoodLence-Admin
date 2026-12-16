@@ -62,7 +62,7 @@ export function saveKnowledge(tokens, body) {
 }
 export function getFeedback(tokens, status, page, signal) {
   return api(
-    "admin/feedback?status=" + status + "&page=" + page,
+    "admin/feedback?" + new URLSearchParams({ status, page }),
     tokens,
     undefined,
     signal,

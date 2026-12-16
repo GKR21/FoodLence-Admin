@@ -10,7 +10,8 @@ export default function LoginPage({ onLogin, message }) {
   }, []);
   const [visible, show] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(message);
+  const [error, setError] = useState(null);
+  const notice = error ?? message;
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
@@ -81,7 +82,7 @@ export default function LoginPage({ onLogin, message }) {
             {visible ? <EyeOff /> : <Eye />}
           </button>
         </div>
-        {error && <p role="alert">{error}</p>}
+        {notice && <p role="alert">{notice}</p>}
         <button className="primary" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
           <ArrowRight />

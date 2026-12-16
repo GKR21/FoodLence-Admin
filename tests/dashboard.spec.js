@@ -347,3 +347,65 @@ test("history paging uses the last server event even when it is filtered out", a
   await button(page, "Newer").click();
   await expect(page.getByRole("status")).toHaveText("1 of 2 changes on this page");
 });
+
+test("review lookup clears a previous correction when the search changes", async ({ page }) => {
+  await page.route("**/admin/kb", (route) =>
+    json(route, {
+      ingredients: [
+        {
+          name: "Pectin",
+          slug: "pectin",
+          ingredient_id: "test-pectin",
+          aliases: ["Apple gelling agent"],
+          e_number: "E440",
+          is_active: true,
+        },
+      ],
+    }),
+  );
+  await review(page);
+  await button(page, "Accept correction").click();
+  const search = page.getByLabel("Find an ingredient");
+  const choice = page.getByLabel("Canonical ingredient");
+  await search.fill("GELLING");
+  await choice.selectOption("test-pectin");
+  await page.getByLabel("Review reason").fill("Label verified in the catalog");
+  await expect(button(page, "Save review")).toBeEnabled();
+  await search.fill("unknown");
+  await expect(choice).toBeDisabled();
+  await expect(button(page, "Save review")).toBeDisabled();
+  await search.fill("e440");
+  await expect(choice).toBeEnabled();
+  await expect(choice).toHaveValue("");
+  await expect(button(page, "Save review")).toBeDisabled();
+});
+
+test("model filters keep missing examples separate from measured F1", async ({ page }) => {
+  await login(page);
+  await button(page, "Model quality").click();
+  const filter = page.getByLabel("Filter classes");
+  const scores = page.locator(".matrix tbody td:last-child");
+  await filter.selectOption("missing");
+  await expect(scores.first()).toHaveText("—");
+  expect((await scores.allTextContents()).every((value) => value === "—")).toBe(true);
+  await filter.selectOption("errors");
+  await expect(scores.first()).toHaveText(/%$/);
+  const values = (await scores.allTextContents()).map((s) => Number.parseFloat(s));
+  expect(values.every((value) => value >= 0 && value < 100)).toBe(true);
+  expect(values).toEqual([...values].sort((a, b) => a - b));
+});
+
+test("failed server sign-out is visible after the local session ends", async ({ page }) => {
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  await page.route("**/auth/logout", async (route) => {
+    await pending;
+    await json(route, {}, 503);
+  });
+  await login(page);
+  await button(page, "Sign out").click();
+  await expect(button(page, "Sign in")).toBeVisible();
+  release();
+  await expect(page.getByRole("alert")).toContainText("Server logout could not be confirmed");
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+});

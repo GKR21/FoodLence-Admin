@@ -1,0 +1,26 @@
+{
+  "version": "0.4.0-taxonomy116-temperature-linearsvc",
+  "rows": 482,
+  "classes": 110,
+  "accuracy": 0.991701244813278,
+  "f1": 0.9801042167708834,
+  "recall": 0.9799139167862267,
+  "errors": 4,
+  "pairs": [
+    {
+      "true": "buttermilk",
+      "predicted": "textured_vegetable_protein",
+      "count": 2
+    },
+    {
+      "true": "e331_sodium_citrate",
+      "predicted": "e251_sodium_nitrate",
+      "count": 1
+    },
+    {
+      "true": "wheat_flour",
+      "predicted": "wheat_grain",
+      "count": 1
+    }
+  ]
+}

@@ -73,7 +73,7 @@ function Login({ onLogin, message }) {
     setError("");
     let session;
     try {
-      session = await api("auth/login", null, {
+      session = await api("auth/admin/login", null, {
         ...fields,
         device_name: "FoodLence Admin",
       });
@@ -120,7 +120,7 @@ function Login({ onLogin, message }) {
       <form className="signin" onSubmit={submit}>
         <small>FOODLENCE / ADMIN</small>
         <h1>Welcome back</h1>
-        <p>Sign in to monitor scans, users and model quality.</p>
+        <p>Use your dedicated FoodLence administrator account.</p>
         <label htmlFor="email">Email address</label>
         <input
           id="email"

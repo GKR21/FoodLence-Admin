@@ -1,8 +1,8 @@
 import React from "react";
 
-export default function MetricCards({ items }) {
+export default function MetricCards({ items, className = "" }) {
   return (
-    <div className="cards">
+    <div className={"cards " + className}>
       {items.map(([name, value, Icon, hint]) => (
         <article key={name}>
           <div className="row">
@@ -11,7 +11,7 @@ export default function MetricCards({ items }) {
             </span>
             {name}
           </div>
-          <strong>{value.toLocaleString()}</strong>
+          <strong>{value?.toLocaleString() ?? "—"}</strong>
           <p>{hint}</p>
         </article>
       ))}

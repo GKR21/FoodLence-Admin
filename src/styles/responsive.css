@@ -109,7 +109,7 @@
   .snapshot button {
     margin-left: auto;
   }
-  .tick:nth-last-of-type(even) {
+  .tick.minor {
     visibility: hidden;
   }
   .search .primary {

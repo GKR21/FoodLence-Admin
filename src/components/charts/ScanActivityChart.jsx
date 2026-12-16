@@ -2,22 +2,31 @@ import React, { useState } from "react";
 import { date, num } from "../../utils/format";
 export default function ScanActivityChart({ daily }) {
   const [point, hover] = useState(null);
+  const [metric, setMetric] = useState("scans");
+  const options = { scans: "Completed", low_confidence: "Low confidence" };
   const step = Math.max(
     1,
-    Math.ceil(Math.max(...daily.map((d) => d.scans)) / 4),
+    Math.ceil(Math.max(...daily.map((d) => d[metric])) / 4),
   );
-  const xpos = (i) => (100 * i) / (daily.length - 1);
-  const ypos = (d) => 100 - (25 * d.scans) / step;
+  const xpos = (i) => (100 * i) / Math.max(1, daily.length - 1);
+  const ypos = (d) => 100 - (25 * d[metric]) / step;
   const line = daily.map((d, i) => xpos(i) + "," + ypos(d)).join(" ");
   const active = daily[point];
   return (
-    <article className="trend">
+    <article className={"trend " + metric}>
       <div className="row">
         <h2>Scan activity</h2>
-        <span className="key">
-          <i />
-          Completed
-        </span>
+        <div className="series row" role="group" aria-label="Chart series">
+          {Object.entries(options).map(([key, label]) => (
+            <button
+              key={key}
+              aria-pressed={metric === key}
+              onClick={() => setMetric(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="graph">
         {[0, 1, 2, 3, 4].map((n) => (
@@ -51,7 +60,14 @@ export default function ScanActivityChart({ daily }) {
             <button
               className="point"
               style={{ left: xpos(i) + "%", width: 100 / daily.length + "%" }}
-              aria-label={date(d.day) + ", " + d.scans + " completed scans"}
+              aria-label={
+                date(d.day) +
+                ", " +
+                d[metric] +
+                " " +
+                options[metric].toLowerCase() +
+                " scans"
+              }
               onPointerEnter={() => hover(i)}
               onPointerLeave={() => hover(null)}
               onFocus={() => hover(i)}
@@ -61,7 +77,10 @@ export default function ScanActivityChart({ daily }) {
               <i style={{ top: ypos(d) + "%" }} />
             </button>
             {(daily.length === 7 || i % 6 === 0 || i === daily.length - 1) && (
-              <span className="tick" style={{ left: xpos(i) + "%" }}>
+              <span
+                className={i % 2 ? "tick minor" : "tick"}
+                style={{ left: xpos(i) + "%" }}
+              >
                 {date(d.day)}
               </span>
             )}
@@ -74,7 +93,7 @@ export default function ScanActivityChart({ daily }) {
               top: ypos(active) + "%",
             }}
           >
-            {date(active.day)} · {num(active.scans)} scans
+            {date(active.day)} · {num(active[metric])} scans
           </output>
         )}
       </div>

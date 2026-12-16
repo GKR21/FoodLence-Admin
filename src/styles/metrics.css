@@ -45,3 +45,19 @@
   background: #fff1d9;
   color: #a86000;
 }
+
+.overviewMetrics article:first-child {
+  background: repeating-radial-gradient(circle at 117% 118%, transparent 0 9px, #a9f1bc14 9px 10px), #104e42;
+  border-color: #104e42;
+  color: #edf9f2;
+}
+.overviewMetrics article:first-child strong {
+  color: #fff;
+}
+.overviewMetrics article:first-child p {
+  color: #dcf4df;
+}
+.overviewMetrics article:first-child .tile {
+  background: #c0f594;
+  color: #163f32;
+}

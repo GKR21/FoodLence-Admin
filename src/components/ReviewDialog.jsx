@@ -13,6 +13,7 @@ export default function ReviewDialog({
   const dialog = useRef(null);
   const [decision, decide] = useState("");
   const [reason, setReason] = useState("");
+  const [query, search] = useState("");
   const [ingredient, choose] = useState("");
   const [catalog, setCatalog] = useState(null);
   const [retry, retryCatalog] = useState(0);
@@ -43,7 +44,13 @@ export default function ReviewDialog({
     return () => ctl.abort();
   }, [accept, tokens, retry, exit]);
 
-  const selected = catalog?.find((i) => i.ingredient_id === ingredient);
+  const term = query.trim().toLowerCase();
+  const matches = (catalog ?? []).filter((item) =>
+    [item.name, item.slug, item.e_number, ...(item.aliases ?? [])].some((text) =>
+      text?.toLowerCase().includes(term),
+    ),
+  );
+  const selected = matches.find((i) => i.ingredient_id === ingredient);
   const valid = decision && reason.trim().length >= 5 && (!accept || selected);
   async function submit(e) {
     e.preventDefault();
@@ -120,6 +127,7 @@ export default function ReviewDialog({
                   onClick={() => {
                     if (decision === value) return;
                     decide(value);
+                    search("");
                     choose("");
                     setCatalog(null);
                     fail("");
@@ -147,21 +155,39 @@ export default function ReviewDialog({
                   </button>
                 </div>
               ) : (
-                <label>
-                  Canonical ingredient
-                  <select
-                    required
-                    value={ingredient}
-                    onChange={(e) => choose(e.target.value)}
-                  >
-                    <option value="">Choose an active ingredient</option>
-                    {catalog.map((i) => (
-                      <option key={i.ingredient_id} value={i.ingredient_id}>
-                        {i.name} · {i.slug}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <>
+                  <label>
+                    Find an ingredient
+                    <input
+                      type="search"
+                      placeholder="Name, alias, slug or E-number"
+                      value={query}
+                      onChange={(e) => {
+                        search(e.target.value);
+                        choose("");
+                      }}
+                    />
+                  </label>
+                  <label>
+                    Canonical ingredient
+                    <select
+                      required
+                      disabled={!matches.length}
+                      value={ingredient}
+                      onChange={(e) => choose(e.target.value)}
+                    >
+                      <option value="">Choose an active ingredient</option>
+                      {matches.map((i) => (
+                        <option key={i.ingredient_id} value={i.ingredient_id}>
+                          {i.name} · {i.slug}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {!matches.length && (
+                    <p role="status">No matching active ingredients.</p>
+                  )}
+                </>
               ))}
             <label>
               Review reason

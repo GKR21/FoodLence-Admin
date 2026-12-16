@@ -84,3 +84,8 @@
 .review form > .row {
   justify-content: flex-end;
 }
+
+.review input[type="search"] {
+  margin-top: 6px;
+  font-weight: 400;
+}

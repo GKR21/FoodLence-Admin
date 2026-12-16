@@ -16,6 +16,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
   const [data, setData] = useState(null);
   const [query, search] = useState("");
   const [filter, select] = useState("");
+  const [status, setStatus] = useState("");
   const [page, go] = useState(0);
   const [trail, history] = useState([]);
   const [edit, open] = useState(null);
@@ -62,6 +63,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
         additives ? r.kind === "additive" : r.kind !== "additive",
       );
   const rows = list.filter((r) => {
+    if (status && r.is_active !== (status === "active")) return false;
     if (filter && (additives ? String(r.category) : r.kind) !== filter)
       return false;
     return [
@@ -73,7 +75,10 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
       ...(r.links || []).map((l) => group(l.group)),
     ].some((x) => x?.toLowerCase().includes(term));
   });
-  const start = page * 15;
+  const pageSize = 15;
+  const lastPage = Math.max(0, Math.ceil(rows.length / pageSize) - 1);
+  const current = Math.min(page, lastPage);
+  const start = current * pageSize;
   const total = data.ingredients.length;
   const count = data.ingredients.filter((i) => i.kind === "additive").length;
   const label = groups ? "allergen" : additives ? "additive" : "ingredient";
@@ -152,6 +157,31 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
               )}
             </select>
           )}
+          <select
+            aria-label="Catalog status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              go(0);
+            }}
+          >
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          {(query || filter || status) && (
+            <button
+              className="outline"
+              onClick={() => {
+                search("");
+                select("");
+                setStatus("");
+                go(0);
+              }}
+            >
+              Clear filters
+            </button>
+          )}
           <button
             className="primary"
             onClick={() => {
@@ -184,7 +214,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
               </tr>
             </thead>
             <tbody>
-              {rows.slice(start, start + 15).map((r) => (
+              {rows.slice(start, start + pageSize).map((r) => (
                 <tr key={r.ingredient_id || r.group_id}>
                   <td>
                     <b>{r.name}</b>
@@ -248,20 +278,20 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
         {!rows.length && <p className="note">No matching records.</p>}
         <footer className="row">
           <span>
-            {rows.length ? start + 1 : 0}–{Math.min(start + 15, rows.length)} of{" "}
+            {rows.length ? start + 1 : 0}–{Math.min(start + pageSize, rows.length)} of{" "}
             {rows.length}
           </span>
           <button
             className="outline"
-            disabled={!page}
-            onClick={() => go(page - 1)}
+            disabled={!current}
+            onClick={() => go(current - 1)}
           >
             Previous
           </button>
           <button
             className="outline"
-            disabled={start + 15 >= rows.length}
-            onClick={() => go(page + 1)}
+            disabled={current >= lastPage}
+            onClick={() => go(current + 1)}
           >
             Next
           </button>

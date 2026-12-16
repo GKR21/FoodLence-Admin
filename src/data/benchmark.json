@@ -2,6 +2,8 @@
   {
     "version": "0.4.0-taxonomy116-temperature-linearsvc",
     "release": "0.4.0",
+    "testHash": "10cbf9be38fe6d6454095ff0fc1ca0107d49fcb5676c0c28c21775a512f7b9ab",
+    "importedAt": "2026-12-16T17:25:03.991Z",
     "rows": 482,
     "classes": 110,
     "accuracy": 0.991701244813278,
@@ -964,6 +966,8 @@
   {
     "version": "0.3.1-taxonomy116-recall-calibrated-linearsvc",
     "release": "0.3.1",
+    "testHash": "10cbf9be38fe6d6454095ff0fc1ca0107d49fcb5676c0c28c21775a512f7b9ab",
+    "importedAt": "2026-12-16T17:25:03.991Z",
     "rows": 482,
     "classes": 110,
     "accuracy": 0.7261410788381742,
@@ -2061,6 +2065,8 @@
   {
     "version": "0.2.1-taxonomy116-recall-tuned-linearsvc",
     "release": "0.2.1",
+    "testHash": "10cbf9be38fe6d6454095ff0fc1ca0107d49fcb5676c0c28c21775a512f7b9ab",
+    "importedAt": "2026-12-16T17:25:03.991Z",
     "rows": 482,
     "classes": 110,
     "accuracy": 0.995850622406639,

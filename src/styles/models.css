@@ -109,3 +109,23 @@
     padding: 8px 12px;
   }
 }
+
+.methodology {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.methodology summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.methodology dt {
+  font-weight: 600;
+  margin-top: 8px;
+}
+.methodology dd {
+  margin-left: 0;
+  color: var(--muted);
+}

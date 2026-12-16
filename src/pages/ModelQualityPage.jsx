@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import {
   ChartNoAxesCombined,
   ShieldCheck,
@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import MetricCards from "../components/MetricCards";
 import reports from "../data/benchmark.json";
-import { percent } from "../utils/format";
+import { percent, utc } from "../utils/format";
 
 function Matrix({ model }) {
   const [query, search] = useState("");
@@ -116,9 +116,39 @@ export default function ModelQualityPage() {
       <article>
         <h2>Model comparison</h2>
         <p>
-          Same internal split. Each model picks its highest scoring label
-          without confidence filtering or knowledge base fallback.
+          Each model picks its highest scoring label on the same internal test
+          split without confidence filtering or knowledge base fallback.
         </p>
+        <details className="methodology">
+          <summary>Evaluation source and metric definitions</summary>
+          <p>Model {m.version}</p>
+          <p>
+            Snapshot imported {utc(m.importedAt)} from the saved backend
+            evaluation. Evaluation time unavailable.
+          </p>
+          <p>
+            Internal OCR test split · SHA-256 <code>{m.testHash}</code>
+          </p>
+          <dl>
+            <dt>Accuracy</dt>
+            <dd>
+              Share of test rows where the top prediction matched the expected
+              class.
+            </dd>
+            <dt>Macro F1</dt>
+            <dd>
+              Mean of individual F1 scores across classes with test examples.
+              Each class counts equally.
+            </dd>
+            <dt>Allergen recall</dt>
+            <dd>
+              Recall reported for the {m.allergenClasses} allergen classes in
+              the test set.
+            </dd>
+            <dt>CPU p95</dt>
+            <dd>Processing time at the 95th percentile for one phrase.</dd>
+          </dl>
+        </details>
         <div className="scroll">
           <table>
             <thead>
@@ -158,7 +188,11 @@ export default function ModelQualityPage() {
                     <td key={i}>{percent(v)}</td>
                   ))}
                   <td>{r.errors}</td>
-                  <td>{r.latency.toFixed(2)} ms</td>
+                  <td>
+                    {Number.isFinite(r.latency)
+                      ? r.latency.toFixed(2) + " ms"
+                      : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

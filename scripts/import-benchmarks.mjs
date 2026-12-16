@@ -9,6 +9,7 @@ const reports = [
   "reports/final_0_3_1",
   "reports/final_0_2_1_comparison",
 ];
+const importedAt = new Date().toISOString();
 let testHash, mode;
 const snapshots = reports.map((folder) => {
   const dir = resolve(ml, folder);
@@ -52,6 +53,8 @@ const snapshots = reports.map((folder) => {
   return {
     version: report.model_version,
     release: version,
+    testHash,
+    importedAt,
     rows: e.rows,
     classes: e.represented_classes,
     accuracy: e.accuracy,

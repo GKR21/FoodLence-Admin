@@ -12,11 +12,16 @@ import { percent, utc } from "../utils/format";
 
 function Matrix({ model }) {
   const [query, search] = useState("");
-  const rows = model.index.filter(
-    (c) =>
-      c.slug.includes(query.toLowerCase().trim().replaceAll(" ", "_")) ||
-      String(c.index) === query.trim(),
-  );
+  const [coverage, setCoverage] = useState("all");
+  const term = query.trim().toLowerCase().replaceAll(" ", "_");
+  const rows = model.index.filter((c) => {
+    if (!c.slug.includes(term) && String(c.index) !== term) return false;
+    if (coverage === "missing") return c.support === 0;
+    if (coverage === "errors")
+      return c.support > 0 && Number.isFinite(c.f1) && c.f1 < 1;
+    return true;
+  });
+  if (coverage === "errors") rows.sort((a, b) => a.f1 - b.f1 || a.index - b.index);
   const path = "/matrices/" + model.release + ".png";
   return (
     <article className="matrix">
@@ -34,13 +39,27 @@ function Matrix({ model }) {
           <img src={path} alt={"Confusion matrix for v" + model.release} />
         </a>
         <div>
-          <input
-            type="search"
-            aria-label="Search class index"
-            placeholder="Class number or ingredient"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <div className="row classFilters">
+            <input
+              type="search"
+              aria-label="Search class index"
+              placeholder="Class number or ingredient"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            <select
+              aria-label="Filter classes"
+              value={coverage}
+              onChange={(e) => setCoverage(e.target.value)}
+            >
+              <option value="all">All classes</option>
+              <option value="errors">F1 below 100%, lowest first</option>
+              <option value="missing">No test examples</option>
+            </select>
+          </div>
+          <p role="status">
+            {rows.length} of {model.index.length} classes
+          </p>
           <div className="scroll">
             <table>
               <thead>
@@ -50,7 +69,9 @@ function Matrix({ model }) {
                   <th>Rows</th>
                   <th>Precision</th>
                   <th>Recall</th>
-                  <th>F1</th>
+                  <th aria-sort={coverage === "errors" ? "ascending" : "none"}>
+                    F1
+                  </th>
                 </tr>
               </thead>
               <tbody>

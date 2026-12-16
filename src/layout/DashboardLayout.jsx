@@ -181,9 +181,16 @@ export default function DashboardLayout({ session, exit }) {
           ) : tab === "overview" ? (
             <OverviewPage data={data} open={open} />
           ) : tab === "users" ? (
-            <UsersPage data={data} filter={filter} find={find} />
+            <UsersPage
+              tokens={session.tokens}
+              exit={exit}
+              reload={reload}
+              data={data}
+              filter={filter}
+              find={find}
+            />
           ) : (
-            <ScanActivityPage daily={data.daily} />
+            <ScanActivityPage data={data} />
           )}
           {scans && data && (
             <p className="stamp">

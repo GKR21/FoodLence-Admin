@@ -1,6 +1,15 @@
-import React from "react";
+import AccountDialog from "../components/AccountDialog";
+import React, { useState } from "react";
 import { num } from "../utils/format";
-export default function UsersPage({ data, filter, find }) {
+export default function UsersPage({
+  data,
+  filter,
+  find,
+  tokens,
+  exit,
+  reload,
+}) {
+  const [account, view] = useState(null);
   return (
     <article>
       <h2>Account directory</h2>
@@ -8,11 +17,16 @@ export default function UsersPage({ data, filter, find }) {
         <table>
           <thead>
             <tr>
-              {["Account", "Role", "Status", "Joined (UTC)", "Scans"].map(
-                (h) => (
-                  <th key={h}>{h}</th>
-                ),
-              )}
+              {[
+                "Account",
+                "Role",
+                "Status",
+                "Joined (UTC)",
+                "Scans",
+                "Details",
+              ].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -30,6 +44,15 @@ export default function UsersPage({ data, filter, find }) {
                 </td>
                 <td>{new Date(u.created_at).toISOString().slice(0, 10)}</td>
                 <td>{num(u.scans)}</td>
+                <td>
+                  <button
+                    className="detailsButton"
+                    disabled={!u.user_id}
+                    onClick={() => view(u)}
+                  >
+                    View details
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -55,6 +78,18 @@ export default function UsersPage({ data, filter, find }) {
           Next
         </button>
       </footer>
+      {account && (
+        <AccountDialog
+          account={account}
+          tokens={tokens}
+          exit={exit}
+          close={() => view(null)}
+          saved={() => {
+            view(null);
+            reload();
+          }}
+        />
+      )}
     </article>
   );
 }

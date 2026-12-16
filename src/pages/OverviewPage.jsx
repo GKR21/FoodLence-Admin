@@ -1,3 +1,4 @@
+import { Growth } from "../components/Insights";
 import React from "react";
 import {
   ScanLine,
@@ -42,6 +43,7 @@ export default function OverviewPage({ data, open }) {
         <ScanActivityChart daily={data.daily} />
         <SafetyDonut sum={sum} total={total} />
       </div>
+      <Growth data={data} open={open} />
       <article className="snapshot row">
         <div className="tile">
           <ChartNoAxesCombined />

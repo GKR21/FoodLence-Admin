@@ -31,3 +31,9 @@ export function getOverview(tokens, days = 7, signal) {
 export function searchUsers(tokens, filter, signal) {
   return api("admin/users/search", tokens, filter, signal);
 }
+export function getAccount(tokens, id, signal) {
+  return api("admin/users/" + id, tokens, undefined, signal);
+}
+export function changeAccount(tokens, id, body) {
+  return api("admin/users/" + id + "/status", tokens, body);
+}

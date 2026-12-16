@@ -1,0 +1,187 @@
+﻿.insights {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.insights.scans {
+  grid-template-columns: 1fr 1.6fr;
+}
+.stat {
+  flex-wrap: wrap;
+  margin: 8px 0 14px;
+}
+.stat b {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.comparison button {
+  margin-top: 18px;
+}
+.bars {
+  display: flex;
+  gap: 4px;
+  height: 82px;
+  border-bottom: 1px solid var(--border);
+}
+.bars > div {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+}
+.bars i {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 5px 5px 0 0;
+}
+.bars > div:is(:focus, :hover)::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 6px;
+  padding: 4px 8px;
+  z-index: 2;
+}
+.ends,
+.rank .row,
+.accountDialog > .row {
+  justify-content: space-between;
+}
+.ends {
+  margin-top: 6px;
+}
+.rank {
+  margin-top: 18px;
+}
+.rank .row {
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+.rank > div:last-child {
+  background: var(--border);
+  border-radius: 4px;
+}
+.rank i {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.outcomeLabel {
+  text-transform: capitalize;
+}
+.outcomeLabel i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.detailsButton {
+  color: var(--accent);
+  padding: 6px 10px;
+  margin-left: auto;
+}
+.accountDialog {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 24px;
+  width: min(510px, 94vw);
+  max-height: 91dvh;
+  overflow-wrap: anywhere;
+}
+.accountDialog::backdrop {
+  background: #041f20aa;
+}
+.accountDialog h2 {
+  font-size: 23px;
+}
+.accountDialog small {
+  color: var(--accent);
+}
+.accountDialog h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+.accountDialog dl,
+.confirm {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  margin: 16px 0;
+}
+.accountDialog dl > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 8px;
+  margin: 5px 0;
+}
+.accountDialog dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.accountDialog label {
+  display: block;
+  font-weight: 600;
+  margin-top: 14px;
+}
+.accountDialog textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 14px;
+  min-height: 84px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: var(--paper);
+  resize: vertical;
+}
+.accountDialog .danger {
+  background: #b93833;
+}
+.accountDialog .identifier {
+  font-size: 11px;
+  margin-top: 4px;
+}
+.event {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 13px;
+}
+.event p {
+  font-size: 12px;
+  margin: 2px 0 6px;
+}
+@media (max-width: 1050px) {
+  .insights,
+  .insights.scans {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .accountDialog {
+    padding: 16px;
+  }
+  .accountDialog .primary {
+    padding-inline: 10px;
+  }
+  .accountDialog dl > div {
+    font-size: 12px;
+  }
+  .bars {
+    gap: 2px;
+  }
+}

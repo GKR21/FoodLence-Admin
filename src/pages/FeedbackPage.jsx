@@ -114,15 +114,15 @@ export default function FeedbackPage({
                       <b>#{x.feedback_id.slice(0, 8)}</b>
                       <p>{utc(x.created_at)}</p>
                     </td>
-                    <td className="fragment">
+                    <td className="fragment" data-label="Detected text">
                       {x.detected_text}
                       {x.is_precautionary && <p>Precautionary</p>}
                     </td>
-                    <td className="fragment">
+                    <td className="fragment" data-label="Automated match">
                       {x.prediction || "Unmatched"}
                       <p>{x.ml_model_version || "Unrecorded model"}</p>
                     </td>
-                    <td className="fragment">
+                    <td className="fragment" data-label="User report">
                       {x.report.length > 110
                         ? x.report.slice(0, 110) + "…"
                         : x.report}

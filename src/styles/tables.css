@@ -45,8 +45,11 @@ footer {
   background: var(--tint);
 }
 [role="alert"] {
-  color: #ce5244;
+  color: #b43931;
   margin: 15px 0;
+}
+:root[data-theme="dark"] [role="alert"] {
+  color: #ffaaa2;
 }
 .skeleton {
   border-radius: 18px;

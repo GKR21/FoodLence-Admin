@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Brand from "../components/Brand";
 import LoginArtwork from "../components/LoginArtwork";
 import ThemeToggle from "../components/ThemeToggle";
 import { getOverview, login, logout } from "../api/admin";
 export default function LoginPage({ onLogin, message }) {
+  useEffect(() => {
+    document.title = "Sign in · FoodLence Admin";
+  }, []);
   const [visible, show] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(message);

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { date, num } from "../utils/format";
 
@@ -81,20 +81,47 @@ export function ScanInsights({ data }) {
 }
 
 function RecentScans({ recent = [], open }) {
-  const rows = open ? recent.slice(0, 4) : recent;
+  const [outcome, select] = useState("");
+  const rows = open
+    ? recent.slice(0, 4)
+    : recent.filter(
+        (r) =>
+          !outcome ||
+          (outcome === "low"
+            ? r.is_low_confidence
+            : r.safety_result === outcome),
+      );
   return (
     <article>
       <div className="row ends">
         <h2>Recent scans</h2>
+        {!open && (
+          <select
+            className="outcomeFilter"
+            aria-label="Filter recent scans"
+            value={outcome}
+            onChange={(e) => select(e.target.value)}
+          >
+            <option value="">All results</option>
+            <option value="safe">Safe</option>
+            <option value="caution">Caution</option>
+            <option value="unsafe">Unsafe</option>
+            <option value="low">Low confidence</option>
+          </select>
+        )}
         {open && (
           <button className="detailsButton" onClick={() => open("scans")}>
-            View all <ArrowRight />
+            View activity <ArrowRight />
           </button>
         )}
       </div>
       <p>Latest {open ? 4 : 10} completed scans in this period.</p>
       {!rows.length ? (
-        <p className="note">No completed scans in this period.</p>
+        <p className="note">
+          {outcome
+            ? "No matching scans in the latest 10."
+            : "No completed scans in this period."}
+        </p>
       ) : (
         <div className="scroll">
           <table>

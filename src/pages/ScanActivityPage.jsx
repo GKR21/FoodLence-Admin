@@ -5,6 +5,9 @@ import { num } from "../utils/format";
 export default function ScanActivityPage({ data }) {
   const { daily } = data;
   const [sort, set] = useState(["day", -1]);
+  const [page, go] = useState(0);
+  const perPage = 10;
+  const start = page * perPage;
   const [key, dir] = sort;
   const rows = [...daily].sort(
     (a, b) => dir * (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0),
@@ -40,7 +43,12 @@ export default function ScanActivityPage({ data }) {
                         : "none"
                     }
                   >
-                    <button onClick={() => set([k, k === key ? -dir : -1])}>
+                    <button
+                      onClick={() => {
+                        set([k, k === key ? -dir : -1]);
+                        go(0);
+                      }}
+                    >
                       {name}
                       {key === k ? (
                         dir === 1 ? (
@@ -57,7 +65,7 @@ export default function ScanActivityPage({ data }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((d) => (
+              {rows.slice(start, start + perPage).map((d) => (
                 <tr key={d.day}>
                   <td>{d.day}</td>
                   <td>
@@ -72,6 +80,28 @@ export default function ScanActivityPage({ data }) {
             </tbody>
           </table>
         </div>
+        {rows.length > perPage && (
+          <footer className="row">
+            <span>
+              {start + 1}–{Math.min(start + perPage, rows.length)} of{" "}
+              {rows.length} days
+            </span>
+            <button
+              className="outline"
+              disabled={!page}
+              onClick={() => go(page - 1)}
+            >
+              Previous
+            </button>
+            <button
+              className="outline"
+              disabled={start + perPage >= rows.length}
+              onClick={() => go(page + 1)}
+            >
+              Next
+            </button>
+          </footer>
+        )}
       </article>
     </>
   );

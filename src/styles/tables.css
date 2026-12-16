@@ -60,3 +60,15 @@ footer {
     opacity: 0.45;
   }
 }
+
+.mentionSearch {
+  max-width: 420px;
+  background: var(--bg);
+}
+.outcomeFilter {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--paper);
+  max-width: 50%;
+}

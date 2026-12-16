@@ -1,9 +1,16 @@
-﻿import React from "react";
+import React, { useState } from "react";
 import { ScanLine, CircleHelp, TriangleAlert, Cpu } from "lucide-react";
 import MetricCards from "../components/MetricCards";
 import { percent, ratio } from "../utils/format";
 
 export default function PredictionsPage({ data, filter, change }) {
+  const [query, search] = useState("");
+  const term = query.trim().toLowerCase();
+  const rows = data.items.filter((row) =>
+    [row.phrase, row.slug, row.method, row.version].some((value) =>
+      value?.toLowerCase().includes(term),
+    ),
+  );
   const total =
     filter.kind === "all" ? data.low + data.unmatched : data[filter.kind];
   const versions = [
@@ -80,7 +87,15 @@ export default function PredictionsPage({ data, filter, change }) {
           The mention filter only changes the table. Scores can come from the
           knowledge base or the model. Reviewing this page never delays a scan.
         </p>
-        {data.items.length ? (
+        <input
+          type="search"
+          className="mentionSearch"
+          aria-label="Search mentions on this page"
+          placeholder="Search this page by phrase, match or method"
+          value={query}
+          onChange={(event) => search(event.target.value)}
+        />
+        {rows.length ? (
           <div className="scroll">
             <table>
               <thead>
@@ -99,7 +114,7 @@ export default function PredictionsPage({ data, filter, change }) {
                 </tr>
               </thead>
               <tbody>
-                {data.items.map((r, i) => (
+                {rows.map((r, i) => (
                   <tr key={i}>
                     <td>
                       {new Date(r.time)
@@ -119,9 +134,7 @@ export default function PredictionsPage({ data, filter, change }) {
                     <td>{r.slug || "—"}</td>
                     <td>{r.method || "—"}</td>
                     <td>{r.score == null ? "—" : percent(r.score)}</td>
-                    <td title={r.version}>
-                      {r.version?.split("-")[0] || "Unrecorded"}
-                    </td>
+                    <td className="fragment">{r.version || "Unrecorded"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -143,7 +156,7 @@ export default function PredictionsPage({ data, filter, change }) {
             Previous
           </button>
           <span>
-            Page {filter.page} · {total} mentions
+            Page {filter.page} · {total} flagged mentions in selection
           </span>
           <button
             className="outline"

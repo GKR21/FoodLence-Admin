@@ -12,6 +12,9 @@ export default function ScanActivityChart({ daily }) {
   const ypos = (d) => 100 - (25 * d[metric]) / step;
   const line = daily.map((d, i) => xpos(i) + "," + ypos(d)).join(" ");
   const active = daily[point];
+  const ticks = Array.from({ length: 7 }, (_, n) =>
+    Math.round((n * (daily.length - 1)) / 6),
+  );
   return (
     <article className={"trend " + metric}>
       <div className="row">
@@ -76,9 +79,9 @@ export default function ScanActivityChart({ daily }) {
             >
               <i style={{ top: ypos(d) + "%" }} />
             </button>
-            {(daily.length === 7 || i % 6 === 0 || i === daily.length - 1) && (
+            {ticks.includes(i) && (
               <span
-                className={i % 2 ? "tick minor" : "tick"}
+                className={ticks.indexOf(i) % 2 ? "tick minor" : "tick"}
                 style={{ left: xpos(i) + "%" }}
               >
                 {date(d.day)}

@@ -20,7 +20,6 @@ import PredictionsPage from "../pages/PredictionsPage";
 import KnowledgePage from "../pages/KnowledgePage";
 import ModelQualityPage from "../pages/ModelQualityPage";
 import FeedbackPage from "../pages/FeedbackPage";
-import { getCatalog } from "../api/admin";
 export default function DashboardLayout({ session, exit }) {
   const {
     revision,
@@ -43,21 +42,24 @@ export default function DashboardLayout({ session, exit }) {
   );
   const [drawer, show] = useState(false);
   const [profile, menu] = useState(false);
-  const [catalog, setCatalog] = useState([]);
-  useEffect(() => {
-    if (tab !== "feedback") return;
-    const ctl = new AbortController();
-    getCatalog(session.tokens, ctl.signal)
-      .then((v) => setCatalog(v.ingredients))
-      .catch(() => {});
-    return () => ctl.abort();
-  }, [tab, session.tokens]);
+  const [notice, notify] = useState(null);
+  function reviewed(message, conflict = false) {
+    notify({ message, conflict });
+    if (
+      feedback.page > 1 &&
+      data.items.length === 1 &&
+      feedback.status === "pending"
+    ) {
+      changeFeedback({ page: feedback.page - 1 });
+    } else reload();
+  }
   const name = session.user.display_name;
   const scans = tab === "overview" || tab === "scans" || tab === "predictions";
   function open(i) {
     show(false);
     menu(false);
     if (i !== tab) {
+      notify(null);
       select(i);
       reload();
     }
@@ -194,6 +196,14 @@ export default function DashboardLayout({ session, exit }) {
               </button>
             </form>
           )}
+          {notice && (
+            <p
+              role={notice.conflict ? "alert" : "status"}
+              className={notice.conflict ? "" : "kbSuccess"}
+            >
+              {notice.message}
+            </p>
+          )}
           {pages[tab].kb ? (
             <KnowledgePage
               key={tab}
@@ -207,7 +217,9 @@ export default function DashboardLayout({ session, exit }) {
           ) : error ? (
             <article className="row" role="alert">
               {error}
-              <button className="outline" onClick={reload}>Retry</button>
+              <button className="outline" onClick={reload}>
+                Retry
+              </button>
             </article>
           ) : !data ? (
             <div className="skeleton" role="status">
@@ -217,11 +229,13 @@ export default function DashboardLayout({ session, exit }) {
             <FeedbackPage
               data={data}
               filter={feedback}
-              change={changeFeedback}
+              change={(fields) => {
+                notify(null);
+                changeFeedback(fields);
+              }}
               tokens={session.tokens}
-              ingredients={catalog}
               exit={exit}
-              saved={reload}
+              saved={reviewed}
             />
           ) : tab === "predictions" ? (
             <PredictionsPage

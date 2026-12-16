@@ -172,7 +172,10 @@ export default function DashboardLayout({ session, exit }) {
                 title="Refresh"
                 className="outline"
                 aria-label="Refresh"
-                onClick={reload}
+                onClick={() => {
+                  notify(null);
+                  reload();
+                }}
               >
                 <RefreshCw />
               </button>
@@ -183,10 +186,12 @@ export default function DashboardLayout({ session, exit }) {
               className="search row"
               onSubmit={(e) => {
                 e.preventDefault();
-                find(1, e.currentTarget.elements.query.value);
+                notify(null);
+                find(1, e.currentTarget.elements.query.value.trim());
               }}
             >
               <input
+                type="search"
                 aria-label="Name or email"
                 placeholder="Search by name or email"
                 name="query"
@@ -252,10 +257,20 @@ export default function DashboardLayout({ session, exit }) {
             <UsersPage
               tokens={session.tokens}
               exit={exit}
-              reload={reload}
+              saved={(active) => {
+                notify({
+                  message: active
+                    ? "Account reactivated."
+                    : "Account suspended.",
+                });
+                reload();
+              }}
               data={data}
               filter={filter}
-              find={find}
+              find={(page) => {
+                notify(null);
+                find(page);
+              }}
             />
           ) : (
             <ScanActivityPage data={data} />

@@ -1,8 +1,10 @@
 const apiOrigin = (import.meta.env.VITE_API_ORIGIN || "").replace(/\/+$/, "");
 async function api(path, tokens, body, signal) {
+  const timeout = AbortSignal.timeout(30000);
   const response = await fetch(apiOrigin + "/api/v1/" + path, {
     method: body ? "POST" : "GET",
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    redirect: "error",
     cache: "no-store",
     headers: {
       ...(tokens && { Authorization: "Bearer " + tokens.access_token }),

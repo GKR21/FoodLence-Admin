@@ -23,10 +23,10 @@ export default function useDashboard(session, exit) {
   useEffect(() => {
     const timer = setTimeout(
       () => exit("Session expired. Sign in again."),
-      tokens.expires_in * 1000,
+      Math.max(0, session.expiresAt - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, []);
+  }, [session.expiresAt, exit]);
   useEffect(() => {
     if (!revision || pages[tab].kb || tab === "quality") return;
     const controller = new AbortController();
@@ -46,11 +46,12 @@ export default function useDashboard(session, exit) {
         if (controller.signal.aborted) return;
         if (e.status === 401) exit("Session expired. Sign in again.");
         else if (e.status === 403) exit("Administrator access required.");
-        else if (e.status === 422) fail("Invalid selection. Check your filters.");
+        else if (e.status === 422)
+          fail("Invalid selection. Check your filters.");
         else fail("Unable to load " + pages[tab].title.toLowerCase() + ".");
       });
     return () => controller.abort();
-  }, [revision, tab, days, filter, monitor, feedback]);
+  }, [revision, tab, days, filter, monitor, feedback, tokens, exit]);
   function reload() {
     update(null);
     fail("");

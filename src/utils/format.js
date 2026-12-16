@@ -1,0 +1,10 @@
+export const date = (value) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+export const percent = (n) => (n * 100).toFixed(2) + "%";
+export const num = (n) => n.toLocaleString();
+export const ratio = (n, total) =>
+  total ? ((100 * n) / total).toFixed(1) + "%" : "—";

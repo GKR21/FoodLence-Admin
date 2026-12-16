@@ -1,0 +1,133 @@
+@media (min-width: 901px) {
+  .compact {
+    --rail: 82px;
+  }
+  .compact aside span,
+  .compact nav small {
+    display: none;
+  }
+  .compact aside .brand {
+    padding: 0;
+    justify-content: center;
+  }
+  .compact nav {
+    margin-top: 38px;
+  }
+}
+@media (max-width: 1190px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts {
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .snapshot {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 900px) {
+  .workspace {
+    margin: 0;
+  }
+  aside {
+    display: none;
+  }
+  .drawer aside,
+  .mobile {
+    display: flex;
+  }
+  .desktop {
+    display: none;
+  }
+  .login {
+    display: flex;
+    flex-direction: column;
+  }
+  .poster {
+    padding: 24px;
+  }
+  .poster > div,
+  .art {
+    display: none;
+  }
+  .login .theme {
+    color: white;
+    background: #174742;
+  }
+}
+@media (max-width: 740px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  .heading > div {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .content {
+    padding: 22px 14px;
+  }
+  article {
+    padding: 16px;
+  }
+  .cards,
+  .charts {
+    gap: 10px;
+  }
+  .cards article {
+    padding: 13px;
+  }
+  .cards .row {
+    flex-direction: column;
+    align-items: start;
+    font-size: 13px;
+  }
+  .crumb,
+  .account span,
+  .account svg {
+    display: none;
+  }
+  header {
+    height: 64px;
+  }
+  .graph {
+    margin-left: 31px;
+    margin-right: 14px;
+    font-size: 10px;
+  }
+  .snapshot {
+    gap: 16px;
+  }
+  .snapshot .tile {
+    margin: 0;
+  }
+  .snapshot div:nth-child(2) {
+    width: calc(100% - 66px);
+  }
+  .snapshot button {
+    margin-left: auto;
+  }
+  .tick:nth-last-of-type(even) {
+    visibility: hidden;
+  }
+  .search .primary {
+    padding-inline: 12px;
+  }
+  footer {
+    justify-content: center;
+  }
+  footer button {
+    padding: 0 8px;
+  }
+  .heading h1 {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

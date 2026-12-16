@@ -1,0 +1,83 @@
+import React, { useState } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import Brand from "../components/Brand";
+import LoginArtwork from "../components/LoginArtwork";
+import ThemeToggle from "../components/ThemeToggle";
+import { getOverview, login, logout } from "../api/admin";
+export default function LoginPage({ onLogin, message }) {
+  const [visible, show] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(message);
+  async function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    let session;
+    try {
+      session = await login(fields);
+      const overview = await getOverview(session.tokens);
+      onLogin({ ...session, overview });
+    } catch (e) {
+      if (session) logout(session.tokens).catch(() => {});
+      setError(
+        e.status === 403
+          ? "Administrator access required."
+          : e.status === 401
+            ? "Check your email and password."
+            : e.status === 429
+              ? "Too many attempts. Try again shortly."
+              : "Unable to sign in. Check your connection or API.",
+      );
+      setBusy(false);
+    }
+  }
+  return (
+    <main className="login">
+      <section className="poster">
+        <Brand />
+        <LoginArtwork />
+        <div>
+          <small>OPERATIONS CONSOLE</small>
+          <h1>Every scan tells a story.</h1>
+        </div>
+      </section>
+      <ThemeToggle />
+      <form className="signin" onSubmit={submit}>
+        <small>FOODLENCE / ADMIN</small>
+        <h1>Welcome back</h1>
+        <p>Use your dedicated FoodLence administrator account.</p>
+        <label htmlFor="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          autoComplete="username"
+          required
+        />
+        <label htmlFor="password">Password</label>
+        <div className="password">
+          <input
+            id="password"
+            name="password"
+            type={visible ? "text" : "password"}
+            autoComplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            aria-label={visible ? "Hide password" : "Show password"}
+            onClick={() => show(!visible)}
+          >
+            {visible ? <EyeOff /> : <Eye />}
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <button className="primary" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+          <ArrowRight />
+        </button>
+      </form>
+    </main>
+  );
+}

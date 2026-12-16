@@ -4,5 +4,22 @@ Use Node 24 and run `npm ci` followed by `npm run dev`. Vite proxies /api to the
 
 For Vercel, import this repository using Vite, run `npm run build` and publish `dist`. The production build reads the public Railway origin from .env.production. Set VITE_API_ORIGIN in Vercel to override it. Never put secrets in client variables. Add the exact deployed dashboard HTTPS origin to the existing BACKEND_CORS_ORIGINS JSON array on Railway. Deploy the backend admin routes before signing in.
 
-The user directory is read-only. The benchmark.json file holds aggregate results from the backend v0.4.0 final_evaluation_report.json. Update this snapshot when releasing a new evaluated model. Its contents are public in the client bundle. No approval step is involved in mobile scans.
+The user directory is read-only. The `src/data/benchmark.json` file holds aggregate results from the backend v0.4.0 final_evaluation_report.json. Update this snapshot when releasing a new evaluated model. Its contents are public in the client bundle. No approval step is involved in mobile scans.
 Create a separate staff account in the backend with `python -m app.create_admin`. Mobile credentials cannot sign in here. Administrators sign in again when the access token expires.
+
+## Source layout
+
+Start at `src/main.jsx` for browser startup and `src/App.jsx` for sign-in and session state.
+
+| Folder under src | What belongs here |
+| --- | --- |
+| api | FastAPI requests and authentication helpers |
+| components | Shared UI, login artwork and reusable charts in `charts/` |
+| data | Aggregate model benchmark snapshot |
+| hooks | Dashboard loading, date range, search and pagination state |
+| layout | Dashboard shell, sidebar and named navigation entries |
+| pages | Login, overview, users, scan activity and model quality screens |
+| styles | Theme, layout and component styles imported in order by `index.css` |
+| utils | Shared date and number formatting |
+
+To add a screen, create its page, define its title and icon in `layout/navigation.js`, and wire it into `Sidebar.jsx` and `DashboardLayout.jsx`. Keep backend requests in `api/admin.js`.

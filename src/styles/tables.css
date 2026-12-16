@@ -1,0 +1,62 @@
+.scroll {
+  overflow: auto;
+  margin: 18px -8px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+}
+tbody tr:hover {
+  background: var(--bg);
+}
+th:last-child,
+td:last-child {
+  text-align: right;
+}
+footer {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.search {
+  max-width: 550px;
+  margin-bottom: 20px;
+}
+.badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--bg);
+}
+.active {
+  color: var(--accent);
+  background: var(--tint);
+}
+[role="alert"] {
+  color: #ce5244;
+  margin: 15px 0;
+}
+.skeleton {
+  border-radius: 18px;
+  padding: 60px;
+  background: var(--paper);
+  text-align: center;
+  animation: pulse 1s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}

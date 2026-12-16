@@ -1,0 +1,79 @@
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+.poster {
+  padding: 6vh 5vw;
+  justify-content: space-between;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 55% 45%,
+    #206855,
+    #083632 66%,
+    #092f2d
+  );
+}
+.poster h1 {
+  font-size: clamp(36px, 4.4vw, 74px);
+  max-width: 11ch;
+  line-height: 1.03;
+  margin-top: 14px;
+  letter-spacing: -0.05em;
+}
+.poster small {
+  color: #c0f594;
+}
+.art {
+  display: block;
+  width: min(100%, 50vh);
+  margin: 18px auto;
+}
+.signin {
+  margin: auto;
+  width: min(400px, 82%);
+  padding: 62px 0;
+}
+.login .theme {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+.signin small {
+  color: var(--accent);
+}
+.signin h1 {
+  margin: 14px 0 8px;
+  font-size: 39px;
+}
+.signin p {
+  font-size: 15px;
+  margin-bottom: 32px;
+}
+.signin label {
+  display: block;
+  font-weight: 600;
+  margin: 19px 0 7px;
+}
+.signin input,
+.signin .primary {
+  height: 50px;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 48px;
+}
+.password button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  height: 40px;
+  width: 40px;
+}
+.signin .primary {
+  width: 100%;
+  margin-top: 28px;
+}

@@ -1,0 +1,138 @@
+.charts {
+  grid-template-columns: 1.85fr 1fr;
+}
+.key {
+  margin-left: auto;
+  gap: 6px;
+  font-size: 12px;
+}
+.key i,
+.outcome i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.graph {
+  position: relative;
+  height: 208px;
+  margin: 45px 20px 38px 48px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.graph svg,
+.gridline {
+  position: absolute;
+  width: 100%;
+}
+.graph svg {
+  height: 100%;
+  overflow: visible;
+}
+.gridline {
+  border-top: 1px dashed var(--border);
+}
+.gridline span {
+  position: absolute;
+  right: calc(100% + 12px);
+  transform: translateY(-55%);
+}
+.point {
+  height: 100%;
+  position: absolute;
+  transform: translateX(-50%);
+}
+.point:hover {
+  background: transparent;
+}
+.point i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.point:hover i,
+.point:focus i {
+  box-shadow: 0 0 0 5px #13bf9140;
+}
+.tick,
+output {
+  white-space: nowrap;
+  position: absolute;
+  transform: translateX(-50%);
+}
+.tick {
+  top: 109%;
+}
+output {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 6px 10px;
+  border-radius: 7px;
+  transform: translate(-50%, -135%);
+  pointer-events: none;
+}
+.ring {
+  width: 154px;
+  height: 154px;
+  border-radius: 100%;
+  margin: 19px auto;
+  display: grid;
+  place-items: center;
+}
+.ring div {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  background: var(--paper);
+  border-radius: 50%;
+  width: 76%;
+  height: 76%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ring strong {
+  font-size: 25px;
+  color: var(--ink);
+  letter-spacing: -1px;
+}
+.outcome {
+  text-transform: capitalize;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.outcome b {
+  margin-left: auto;
+}
+.outcome span {
+  width: 56px;
+  text-align: right;
+  color: var(--muted);
+}
+.snapshot {
+  gap: 3vw;
+}
+.snapshot .tile {
+  margin-right: -2vw;
+  height: 46px;
+  width: 46px;
+}
+.snapshot div:nth-child(2) {
+  margin-right: auto;
+}
+.snapshot b {
+  font-size: 19px;
+}
+.stamp {
+  text-align: right;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.note {
+  margin: 16px 0;
+  max-width: 85ch;
+}

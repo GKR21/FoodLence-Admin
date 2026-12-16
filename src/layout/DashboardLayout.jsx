@@ -1,0 +1,201 @@
+import React, { useState, useEffect } from "react";
+import {
+  LogOut,
+  Search,
+  RefreshCw,
+  CalendarDays,
+  PanelLeft,
+  Menu,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
+import ThemeToggle from "../components/ThemeToggle";
+import Sidebar from "./Sidebar";
+import { pages } from "./navigation";
+import useDashboard from "../hooks/useDashboard";
+import OverviewPage from "../pages/OverviewPage";
+import UsersPage from "../pages/UsersPage";
+import ScanActivityPage from "../pages/ScanActivityPage";
+import ModelQualityPage from "../pages/ModelQualityPage";
+export default function DashboardLayout({ session, exit }) {
+  const { tab, select, days, range, filter, data, error, reload, find } =
+    useDashboard(session, exit);
+  const [compact, toggle] = useState(
+    localStorage.getItem("compact") === "true",
+  );
+  const [drawer, show] = useState(false);
+  const [profile, menu] = useState(false);
+  const name = session.user.display_name;
+  const scans = tab === "overview" || tab === "scans";
+  function open(i) {
+    show(false);
+    menu(false);
+    if (i !== tab) {
+      select(i);
+      reload();
+    }
+  }
+  useEffect(() => {
+    const close = (e) => {
+      if (e.key === "Escape") {
+        show(false);
+        menu(false);
+      }
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  return (
+    <main
+      className={
+        "console " + (compact ? "compact " : "") + (drawer ? "drawer" : "")
+      }
+    >
+      {drawer && (
+        <button
+          aria-label="Close navigation"
+          className="veil"
+          onClick={() => show(false)}
+        />
+      )}
+      <Sidebar tab={tab} open={open} exit={exit} />
+      <section className="workspace">
+        <header className="row">
+          <button
+            className="icon desktop"
+            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => {
+              localStorage.setItem("compact", String(!compact));
+              toggle(!compact);
+            }}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            className="icon mobile"
+            aria-label="Open navigation"
+            onClick={() => show(true)}
+          >
+            <Menu />
+          </button>
+          <span className="crumb">
+            Workspace <ChevronRight size={15} />
+          </span>
+          <b>{pages[tab].title}</b>
+          <ThemeToggle />
+          <button
+            className="account"
+            aria-expanded={profile}
+            onClick={() => menu(!profile)}
+          >
+            <strong>{name.slice(0, 1).toUpperCase()}</strong>
+            <span>
+              {name}
+              <p>Administrator</p>
+            </span>
+            <ChevronDown size={16} />
+          </button>
+          {profile && (
+            <>
+              <button
+                className="veil transparent"
+                aria-label="Close profile"
+                onClick={() => menu(false)}
+              />
+              <article className="popover">
+                <b>{name}</b>
+                <p>Administrator</p>
+                <button onClick={() => exit("")}>
+                  <LogOut />
+                  Sign out
+                </button>
+              </article>
+            </>
+          )}
+        </header>
+        <section className="content">
+          <div className="row heading">
+            <div>
+              <h1>{pages[tab].title}</h1>
+              <p>{pages[tab].description}</p>
+            </div>
+            {scans && (
+              <label className="period">
+                <CalendarDays />
+                <select
+                  aria-label="Date range"
+                  value={days}
+                  onChange={(e) => {
+                    range(+e.target.value);
+                    reload();
+                  }}
+                >
+                  <option value="7">Last 7 days</option>
+                  <option value="30">Last 30 days</option>
+                </select>
+              </label>
+            )}
+            {tab !== "quality" && (
+              <button
+                title="Refresh"
+                className="outline"
+                aria-label="Refresh"
+                onClick={reload}
+              >
+                <RefreshCw />
+              </button>
+            )}
+          </div>
+          {tab === "users" && (
+            <form
+              className="search row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                find(1, e.currentTarget.elements.query.value);
+              }}
+            >
+              <input
+                aria-label="Name or email"
+                placeholder="Search by name or email"
+                name="query"
+                defaultValue={filter.query}
+                maxLength={150}
+              />
+              <button className="primary">
+                <Search />
+                Search
+              </button>
+            </form>
+          )}
+          {tab === "quality" ? (
+            <ModelQualityPage />
+          ) : error ? (
+            <article role="alert">
+              {error}
+              <button onClick={reload}>Retry</button>
+            </article>
+          ) : !data ? (
+            <div className="skeleton" role="status">
+              Loading…
+            </div>
+          ) : tab === "overview" ? (
+            <OverviewPage data={data} open={open} />
+          ) : tab === "users" ? (
+            <UsersPage data={data} filter={filter} find={find} />
+          ) : (
+            <ScanActivityPage daily={data.daily} />
+          )}
+          {scans && data && (
+            <p className="stamp">
+              Updated{" "}
+              {new Date(data.as_of).toLocaleString("en-GB", {
+                timeZone: "UTC",
+              })}{" "}
+              UTC
+            </p>
+          )}
+        </section>
+      </section>
+    </main>
+  );
+}

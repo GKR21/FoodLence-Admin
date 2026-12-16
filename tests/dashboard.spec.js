@@ -287,3 +287,63 @@ test("the mobile drawer supports keyboard exit and report navigation", async ({
     ),
   ).toBe(true);
 });
+
+test("catalog status and search reset pagination after a refresh", async ({ page }) => {
+  const ingredients = Array.from({ length: 16 }, (_, index) => ({
+    ingredient_id: String(index),
+    name: "Ingredient " + index,
+    kind: "neutral",
+    slug: "ingredient_" + index,
+    aliases: index === 15 ? ["powder"] : [],
+    links: [],
+    is_active: index !== 15,
+  }));
+  await page.route("**/admin/kb", (route) =>
+    json(route, { ingredients, groups: [], categories: [] }),
+  );
+  await login(page);
+  await button(page, "Ingredients").click();
+  await button(page, "Next").click();
+  await expect(page.locator("footer")).toContainText("16–16 of 16");
+  await page.getByLabel("Catalog status").selectOption("inactive");
+  await page.getByLabel("Search catalog").fill("powder");
+  await expect(button(page, "Inactive")).toBeDisabled();
+  await expect(page.locator("footer")).toContainText("1–1 of 1");
+  await button(page, "Clear filters").click();
+  await button(page, "Next").click();
+  ingredients.pop();
+  await button(page, "Refresh").click();
+  await expect(page.locator("footer")).toContainText("1–15 of 15");
+  await expect(button(page, "Previous")).toBeDisabled();
+});
+
+test("history paging uses the last server event even when it is filtered out", async ({ page }) => {
+  const event = (id, operation) => ({
+    log_id: id,
+    table_name: "kb.ingredients",
+    actor: "Reviewer",
+    ingredient: "Milk",
+    changed_at: now,
+    operation,
+    new_data: { name: "Milk" },
+  });
+  await page.route("**/admin/kb/history*", (route) => {
+    const cursor = new URL(route.request().url()).searchParams.get("before");
+    return json(route, {
+      items: cursor === "20" ? [event(19, "U")] : [event(21, "U"), event(20, "I")],
+      has_more: !cursor,
+    });
+  });
+  await login(page);
+  await button(page, "Change history").click();
+  await page.getByLabel("Change type").selectOption("U");
+  await page.getByLabel("Search changes on this page").fill("reviewer");
+  await expect(page.getByRole("status")).toHaveText("1 of 2 changes on this page");
+  await button(page, "Older").click();
+  await expect(button(page, "Older")).toBeDisabled();
+  await page.locator("summary").click();
+  await expect(page.getByText(/Event #19/)).toBeVisible();
+  await expect(page.getByLabel("Change type")).toHaveValue("U");
+  await button(page, "Newer").click();
+  await expect(page.getByRole("status")).toHaveText("1 of 2 changes on this page");
+});

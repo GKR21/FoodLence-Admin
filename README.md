@@ -13,6 +13,17 @@ The [desktop overview](docs/screenshots/overview.png), [review dialog](docs/scre
 
 Session tokens stay in memory. Reloading the browser, signing out or reaching token expiry requires a fresh sign-in. Only mobile accounts can be suspended or reactivated. Every status change needs a reason and confirmation.
 
+## Finding records and reviewing results
+
+| Task | How to use the dashboard |
+| --- | --- |
+| Find an inactive record | In Ingredients, Allergens or Additives, choose **Inactive** and enter a search term. **Clear filters** returns to the first page of the full catalog. |
+| Trace a catalog change | In Change history, search by record, author or event number, then select **Created**, **Updated** or **Removed**. Search applies to the current page. **Older** and **Newer** keep the filters, including when the current page has no matches. |
+| Review a correction | Choose **Accept correction** and search active ingredients by name, alias, slug or E-number. Select the catalog record and enter the review reason. Editing the search clears your selection, so check it again before saving. |
+| Find classes to investigate | In Model quality, choose the saved model version and scroll to Confusion matrix. **F1 below 100%, lowest first** ranks classes with test examples. **No test examples** shows classes with unavailable scores. You can combine either filter with a class number or ingredient name. |
+
+If a server sign-out fails, the dashboard clears the local session and displays a warning. Server revocation remains unconfirmed.
+
 ## Verification
 
 ```sh

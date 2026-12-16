@@ -1,6 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
+import { Search } from "lucide-react";
 const actions = { I: "Created", U: "Updated", D: "Removed" };
 export default function ChangeHistory({ data, trail, history }) {
+  const [query, setQuery] = useState("");
+  const [action, setAction] = useState("");
+  const term = query.trim().toLowerCase();
+  const visible = (data?.items ?? []).filter((event) => {
+    if (action && action !== event.operation) return false;
+    return [
+      event.ingredient,
+      event.allergen,
+      event.actor,
+      event.record_id,
+      event.table_name.slice(3).replaceAll("_", " "),
+      "#" + event.log_id,
+    ].some((value) => String(value ?? "").toLowerCase().includes(term));
+  });
+
   return (
     <article className="kbHistory">
       <h2>Knowledge base changes</h2>
@@ -8,7 +24,31 @@ export default function ChangeHistory({ data, trail, history }) {
         Expand an entry to compare saved values. Earlier database changes may
         have no dashboard administrator recorded.
       </p>
-      {data.items.map((e) => {
+      <div className="row kbTools historyTools">
+        <label>
+          <Search />
+          <input
+            type="search"
+            aria-label="Search changes on this page"
+            placeholder="Search this page by record, author or event ID"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <select
+          aria-label="Change type"
+          value={action}
+          onChange={(e) => setAction(e.target.value)}
+        >
+          <option value="">All changes</option>
+          {Object.entries(actions).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {visible.map((e) => {
         const old = e.old_data || {},
           next = e.new_data || {};
         const keys = [
@@ -72,18 +112,24 @@ export default function ChangeHistory({ data, trail, history }) {
           </details>
         );
       })}
-      {!data.items.length && <p className="note">No entries yet.</p>}
+      <p role="status">
+        {!data
+          ? "Loading changes…"
+          : !data.items.length
+            ? "No entries on this page."
+            : visible.length + " of " + data.items.length + " changes on this page"}
+      </p>
       <footer className="row">
         <button
           className="outline"
-          disabled={!trail.length}
+          disabled={!data || !trail.length}
           onClick={() => history(trail.slice(0, -1))}
         >
           Newer
         </button>
         <button
           className="outline"
-          disabled={!data.has_more}
+          disabled={!data?.has_more}
           onClick={() => history([...trail, data.items.at(-1).log_id])}
         >
           Older

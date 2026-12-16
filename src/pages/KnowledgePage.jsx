@@ -46,14 +46,14 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
     return () => controller.abort();
   }, [tab, revision, refresh, trail]);
   if (error) return <article role="alert">{error}</article>;
+  if (tab === "history")
+    return <ChangeHistory data={data} trail={trail} history={history} />;
   if (!data)
     return (
       <div className="skeleton" role="status">
         Loading…
       </div>
     );
-  if (tab === "history")
-    return <ChangeHistory data={data} trail={trail} history={history} />;
   const category = (id) => data.categories.find((c) => c.id === id)?.name;
   const group = (id) => data.groups.find((g) => g.group_id === id)?.name;
   const term = query.trim().toLowerCase();

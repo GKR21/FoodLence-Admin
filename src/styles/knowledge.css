@@ -171,3 +171,10 @@ aside nav button {
     white-space: normal;
   }
 }
+
+.historyTools {
+  margin: 18px 0;
+}
+.kbHistory [role="status"] {
+  margin-top: 16px;
+}

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X, ShieldCheck } from "lucide-react";
 import { saveKnowledge } from "../../api/admin";
 

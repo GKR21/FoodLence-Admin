@@ -1,0 +1,289 @@
+import { expect, test } from "@playwright/test";
+
+const now = "2026-10-25T10:00:00Z";
+const report = {
+  feedback_id: "8aea06ad-3550-4cdc-9cef-831c31d4bfce",
+  scan_id: "e0c3c7dd-6ad4-4842-9873-9052bc297f35",
+  status: "pending",
+  detected_text: "mllk",
+  report: "Please check the label for milk.",
+  prediction: "Rice",
+  ml_model_version: "test-model",
+  created_at: now,
+  scanned_at: now,
+  reporter: "Private name",
+};
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const queue = {
+  items: [report],
+  counts: { pending: 1, accepted: 0, rejected: 0 },
+  page: 1,
+  has_more: false,
+};
+const json = (route, body, status = 200) =>
+  route.fulfill({ status, json: body });
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/health/ready", (route) =>
+    json(route, { status: "ready", database: { connected: true } }),
+  );
+  await page.route("**/api/v1/**", (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.pathname.endsWith("/auth/admin/login")) {
+      return json(route, {
+        tokens: {
+          access_token: "test-only",
+          expires_in: 3600,
+          refresh_token: "fixture",
+        },
+        user: { display_name: "Reviewer" },
+      });
+    }
+    if (req.headers().authorization !== "Bearer test-only")
+      return json(route, {}, 401);
+    if (url.pathname.endsWith("/auth/logout"))
+      return route.fulfill({ status: 204 });
+    if (url.pathname.endsWith("/admin/overview")) {
+      return json(route, {
+        users: { total: 5, active: 4 },
+        daily: Array.from(
+          { length: Number(url.searchParams.get("days")) },
+          (_, i) => ({
+            day: "2026-10-" + String(i + 1).padStart(2, "0"),
+            scans: 2,
+            low_confidence: 1,
+            safe: 2,
+            caution: 0,
+            unsafe: 0,
+          }),
+        ),
+        as_of: now,
+      });
+    }
+    if (url.pathname.endsWith("/admin/kb")) {
+      return json(route, {
+        ingredients: [
+          {
+            name: "Milk",
+            slug: "milk",
+            ingredient_id: "catalog-id",
+            is_active: true,
+          },
+          {
+            name: "Retired",
+            slug: "retired",
+            ingredient_id: "retired-id",
+            is_active: false,
+          },
+        ],
+      });
+    }
+    if (url.pathname.endsWith("/admin/feedback")) return json(route, queue);
+    return json(route, {}, 404);
+  });
+});
+
+async function login(page) {
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("reviewer@example.test");
+  await page.locator("#password").fill("test-input");
+  await button(page, "Sign in").click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+}
+
+async function review(page) {
+  await login(page);
+  await button(page, "User feedback").click();
+  await button(page, "Review").click();
+  await expect(page.getByRole("dialog")).toContainText(report.scan_id);
+}
+
+test("the dashboard requires a session, including after reload", async ({
+  page,
+}) => {
+  await login(page);
+  await page.reload();
+  await expect(button(page, "Sign in")).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+});
+
+for (const status of [401, 403]) {
+  test(
+    "feedback access failure " + status + " clears the session",
+    async ({ page }) => {
+      await page.route("**/admin/feedback?*", (route) =>
+        json(route, { detail: "internal error" }, status),
+      );
+      await login(page);
+      await button(page, "User feedback").click();
+      await expect(page.getByRole("alert")).toHaveText(
+        status === 401
+          ? "Session expired. Sign in again."
+          : "Administrator access required.",
+      );
+      await expect(button(page, "Sign in")).toBeVisible();
+    },
+  );
+}
+
+test("switching the date range replaces chart values and low confidence series", async ({
+  page,
+}) => {
+  await login(page);
+  await expect(page.locator(".overviewMetrics strong").first()).toHaveText(
+    "14",
+  );
+  await page.getByLabel("Date range").selectOption("30");
+  await expect(page.locator(".overviewMetrics strong").first()).toHaveText(
+    "60",
+  );
+  await button(page, "Low confidence").click();
+  await expect(
+    page.getByRole("button", { name: /1 low confidence scans/ }),
+  ).toHaveCount(30);
+});
+
+test("a degraded readiness response never displays diagnostic content", async ({
+  page,
+}) => {
+  await page.route("**/health/ready", (route) =>
+    json(
+      route,
+      {
+        database: { connected: false, error: "private diagnostic" },
+        status: "degraded",
+        environment: "private diagnostic",
+      },
+      503,
+    ),
+  );
+  await login(page);
+  await page.getByRole("button", { name: /System health.*Degraded/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Disconnected");
+  await expect(page.getByRole("dialog")).not.toContainText(
+    "private diagnostic",
+  );
+});
+
+test("queue errors can be retried without leaking server messages", async ({
+  page,
+}) => {
+  await page.route(
+    "**/admin/feedback?*",
+    (route) => json(route, { error: "internal detail" }, 500),
+    { times: 1 },
+  );
+  await login(page);
+  await button(page, "User feedback").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Unable to load user feedback",
+  );
+  await expect(page.getByRole("alert")).not.toContainText("internal detail");
+  await button(page, "Retry").click();
+  await expect(button(page, "Review")).toBeVisible();
+  await expect(page.getByRole("table")).not.toContainText(report.reporter);
+});
+
+test("server pagination and status filtering reset the queue to page one", async ({
+  page,
+}) => {
+  const requests = [];
+  await page.route("**/admin/feedback?*", (route) => {
+    const { searchParams } = new URL(route.request().url());
+    const n = Number(searchParams.get("page"));
+    const status = searchParams.get("status");
+    requests.push([status, n]);
+    return json(route, {
+      ...queue,
+      items: status === "pending" ? [report] : [],
+      page: n,
+      has_more: n === 1 && status === "pending",
+    });
+  });
+  await login(page);
+  await button(page, "User feedback").click();
+  await button(page, "Next").click();
+  await expect(page.locator("footer")).toContainText("Page 2");
+  await page.getByRole("button", { name: /Accepted/ }).click();
+  await expect(page.getByText("No reports on this page.")).toBeVisible();
+  expect(requests).toEqual([
+    ["pending", 1],
+    ["pending", 2],
+    ["accepted", 1],
+  ]);
+});
+
+test("acceptance requires an active catalog record and a trimmed reason", async ({
+  page,
+}) => {
+  const decisions = [];
+  await page.route("**/feedback/*/review", (route) => {
+    decisions.push(route.request().postDataJSON());
+    return json(route, { feedback_id: report.feedback_id, status: "accepted" });
+  });
+  await review(page);
+  await button(page, "Accept correction").click();
+  await expect(page.getByRole("option", { name: /Milk/ })).toHaveCount(1);
+  await expect(page.getByRole("option", { name: /Retired/ })).toHaveCount(0);
+  await page.getByLabel("Review reason").fill("     ");
+  await expect(button(page, "Save review")).toBeDisabled();
+  await page.getByLabel("Review reason").fill("  Confirmed in test catalog  ");
+  await expect(button(page, "Save review")).toBeDisabled();
+  await page.getByLabel("Canonical ingredient").selectOption("catalog-id");
+  await button(page, "Save review").click();
+  await expect(page.getByText(/was accepted/)).toBeVisible();
+  expect(decisions).toEqual([
+    {
+      accepted: true,
+      reason: "Confirmed in test catalog",
+      corrected_ingredient_id: "catalog-id",
+    },
+  ]);
+});
+
+test("a conflicting rejection refreshes the queue without resubmitting", async ({
+  page,
+}) => {
+  let sent;
+  await page.route("**/feedback/*/review", (route) => {
+    sent = route.request().postDataJSON();
+    return json(route, {}, 409);
+  });
+  await review(page);
+  await page.route("**/admin/feedback?*", (route) =>
+    json(route, { ...queue, items: [] }),
+  );
+  await button(page, "Reject report").click();
+  await page.getByLabel("Review reason").fill("Duplicate report");
+  await button(page, "Save review").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "report or ingredient changed",
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("No reports on this page.")).toBeVisible();
+  expect(sent).toEqual({
+    accepted: false,
+    reason: "Duplicate report",
+    corrected_ingredient_id: null,
+  });
+});
+
+test("the mobile drawer supports keyboard exit and report navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await button(page, "Open navigation").click();
+  await expect(button(page, "Overview")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Open navigation")).toBeFocused();
+  await button(page, "Open navigation").click();
+  await button(page, "User feedback").click();
+  await expect(button(page, "Review")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});

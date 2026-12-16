@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 const actions = { I: "Created", U: "Updated", D: "Removed" };
 export default function ChangeHistory({ data, trail, history }) {
   return (

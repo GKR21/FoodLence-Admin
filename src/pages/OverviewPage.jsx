@@ -9,11 +9,12 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import MetricCards from "../components/MetricCards";
-import benchmark from "../data/benchmark.json";
+import reports from "../data/benchmark.json";
 import ScanActivityChart from "../components/charts/ScanActivityChart";
 import SafetyDonut from "../components/charts/SafetyDonut";
 import { percent, ratio } from "../utils/format";
 export default function OverviewPage({ data, open }) {
+  const benchmark = reports[0];
   const sum = (key) => data.daily.reduce((n, d) => n + d[key], 0);
   const total = sum("scans");
   const period = "Last " + data.daily.length + " days";

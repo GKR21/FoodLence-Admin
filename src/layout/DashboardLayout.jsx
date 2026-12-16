@@ -16,17 +16,29 @@ import useDashboard from "../hooks/useDashboard";
 import OverviewPage from "../pages/OverviewPage";
 import UsersPage from "../pages/UsersPage";
 import ScanActivityPage from "../pages/ScanActivityPage";
+import PredictionsPage from "../pages/PredictionsPage";
 import ModelQualityPage from "../pages/ModelQualityPage";
 export default function DashboardLayout({ session, exit }) {
-  const { tab, select, days, range, filter, data, error, reload, find } =
-    useDashboard(session, exit);
+  const {
+    monitor,
+    changeMonitor,
+    tab,
+    select,
+    days,
+    range,
+    filter,
+    data,
+    error,
+    reload,
+    find,
+  } = useDashboard(session, exit);
   const [compact, toggle] = useState(
     localStorage.getItem("compact") === "true",
   );
   const [drawer, show] = useState(false);
   const [profile, menu] = useState(false);
   const name = session.user.display_name;
-  const scans = tab === "overview" || tab === "scans";
+  const scans = tab === "overview" || tab === "scans" || tab === "predictions";
   function open(i) {
     show(false);
     menu(false);
@@ -178,6 +190,12 @@ export default function DashboardLayout({ session, exit }) {
             <div className="skeleton" role="status">
               Loading…
             </div>
+          ) : tab === "predictions" ? (
+            <PredictionsPage
+              data={data}
+              filter={monitor}
+              change={changeMonitor}
+            />
           ) : tab === "overview" ? (
             <OverviewPage data={data} open={open} />
           ) : tab === "users" ? (

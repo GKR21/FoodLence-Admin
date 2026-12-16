@@ -23,3 +23,9 @@ Start at `src/main.jsx` for browser startup and `src/App.jsx` for sign-in and se
 | utils | Shared date and number formatting |
 
 To add a screen, create its page, define its title and icon in `layout/navigation.js`, and wire it into `Sidebar.jsx` and `DashboardLayout.jsx`. Keep backend requests in `api/admin.js`.
+
+## Model evaluation and monitoring
+
+Run `node scripts/import-benchmarks.mjs ../FoodLence-Backend` when refreshing saved evaluation results. The importer checks the shared test hash and class support, exports aggregate scores and copies the original matrix images. The client bundle and matrix files are public. Keep raw examples out of both.
+
+Prediction monitor uses the protected `GET /api/v1/admin/predictions` endpoint. It shows one best stored match per mention and a separate count of scans flagged at processing time. Current thresholds can differ from historical settings. This page is read-only and cannot measure live accuracy without verified reference labels.

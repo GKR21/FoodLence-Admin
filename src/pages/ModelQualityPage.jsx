@@ -1,38 +1,181 @@
-import React from "react";
+﻿import React, { useState } from "react";
 import {
   ChartNoAxesCombined,
   ShieldCheck,
   TriangleAlert,
   Target,
+  ExternalLink,
 } from "lucide-react";
 import MetricCards from "../components/MetricCards";
-import benchmark from "../data/benchmark.json";
+import reports from "../data/benchmark.json";
 import { percent } from "../utils/format";
+
+function Matrix({ model }) {
+  const [query, search] = useState("");
+  const rows = model.index.filter(
+    (c) =>
+      c.slug.includes(query.toLowerCase().trim().replaceAll(" ", "_")) ||
+      String(c.index) === query.trim(),
+  );
+  const path = "/matrices/" + model.release + ".png";
+  return (
+    <article className="matrix">
+      <div className="row">
+        <h2>Confusion matrix</h2>
+        <a href={path} target="_blank" rel="noreferrer">
+          Full size <ExternalLink size={15} />
+        </a>
+      </div>
+      <p>
+        Find the class number for each axis. A dash indicates no test examples.
+      </p>
+      <div className="matrixGrid">
+        <a href={path} target="_blank" rel="noreferrer">
+          <img src={path} alt={"Confusion matrix for v" + model.release} />
+        </a>
+        <div>
+          <input
+            type="search"
+            aria-label="Search class index"
+            placeholder="Class number or ingredient"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Class</th>
+                  <th>Rows</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((c) => (
+                  <tr key={c.index}>
+                    <td>{c.index}</td>
+                    <td>{c.slug}</td>
+                    <td>{c.support}</td>
+                    {["precision", "recall", "f1"].map((k) => (
+                      <td key={k}>{c.support ? percent(c[k]) : "—"}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!rows.length && <p>No matching classes.</p>}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function ModelQualityPage() {
-  const m = benchmark;
+  const [m, choose] = useState(reports[0]);
+  const shown = m.pairs.reduce((sum, p) => sum + p.count, 0);
   return (
     <>
+      <div className="versions row" aria-label="Saved model version">
+        {reports.map((r) => (
+          <button
+            key={r.version}
+            aria-pressed={m === r}
+            onClick={() => choose(r)}
+          >
+            v{r.release}
+          </button>
+        ))}
+      </div>
       <MetricCards
         items={[
-          ["Accuracy", percent(m.accuracy), Target, m.rows + " test phrases"],
+          [
+            "Accuracy",
+            percent(m.accuracy),
+            Target,
+            m.rows + " internal test rows",
+          ],
           [
             "Macro F1",
             percent(m.f1),
             ChartNoAxesCombined,
-            m.classes + " classes tested",
+            m.classes + " represented classes",
           ],
           [
             "Allergen recall",
             percent(m.recall),
             ShieldCheck,
-            "Allergen classes",
+            m.allergenClasses + " allergen classes",
           ],
-          ["Errors", m.errors, TriangleAlert, "Incorrect predictions"],
+          ["Test errors", m.errors, TriangleAlert, "Incorrect predictions"],
         ]}
       />
       <article>
-        <h2>Prediction mistakes</h2>
+        <h2>Model comparison</h2>
+        <p>
+          Same internal split. Each model picks its highest scoring label
+          without confidence filtering or knowledge base fallback.
+        </p>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "Version",
+                  "Accuracy",
+                  "Macro F1",
+                  "Precision¹",
+                  "Recall¹",
+                  "Weighted F1",
+                  "Allergen recall",
+                  "Errors",
+                  "CPU p95",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {reports.map((r) => (
+                <tr
+                  key={r.version}
+                  className={m === r ? "selectedVersion" : ""}
+                >
+                  <td>
+                    <button onClick={() => choose(r)}>v{r.release}</button>
+                  </td>
+                  {[
+                    r.accuracy,
+                    r.f1,
+                    r.precision,
+                    r.macroRecall,
+                    r.weighted,
+                    r.recall,
+                  ].map((v, i) => (
+                    <td key={i}>{percent(v)}</td>
+                  ))}
+                  <td>{r.errors}</td>
+                  <td>{r.latency.toFixed(2)} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="note">
+          ¹ Macro averages. CPU time is per phrase. Reused test data and
+          repeated phrases can inflate these scores. Live accuracy requires
+          independently checked labels.
+        </p>
+      </article>
+      <article className="testErrors">
+        <h2>Prediction mistakes · v{m.release}</h2>
         <p>{m.version}</p>
+        <p>
+          Saved confusion pairs cover {shown} of {m.errors} test errors.
+        </p>
         <div className="scroll">
           <table>
             <thead>
@@ -54,11 +197,7 @@ export default function ModelQualityPage() {
           </table>
         </div>
       </article>
-      <p className="note">
-        This saved internal test used some repeated phrases and a previously
-        evaluated split. Scores may overestimate performance on new products.
-        Measuring live accuracy requires independently checked labels.
-      </p>
+      <Matrix model={m} />
     </>
   );
 }

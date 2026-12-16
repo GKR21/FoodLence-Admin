@@ -27,6 +27,7 @@ export default function Sidebar({ tab, open, exit }) {
         {nav("scans")}
         <small>INTELLIGENCE</small>
         {nav("quality")}
+        {nav("predictions")}
       </nav>
       <button
         className="signout"

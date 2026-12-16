@@ -1,26 +1,3018 @@
-{
-  "version": "0.4.0-taxonomy116-temperature-linearsvc",
-  "rows": 482,
-  "classes": 110,
-  "accuracy": 0.991701244813278,
-  "f1": 0.9801042167708834,
-  "recall": 0.9799139167862267,
-  "errors": 4,
-  "pairs": [
-    {
-      "true": "buttermilk",
-      "predicted": "textured_vegetable_protein",
-      "count": 2
-    },
-    {
-      "true": "e331_sodium_citrate",
-      "predicted": "e251_sodium_nitrate",
-      "count": 1
-    },
-    {
-      "true": "wheat_flour",
-      "predicted": "wheat_grain",
-      "count": 1
-    }
-  ]
-}
+[
+  {
+    "version": "0.4.0-taxonomy116-temperature-linearsvc",
+    "release": "0.4.0",
+    "rows": 482,
+    "classes": 110,
+    "accuracy": 0.991701244813278,
+    "f1": 0.9801042167708834,
+    "precision": 0.9780303030303031,
+    "macroRecall": 0.9876570583887658,
+    "weighted": 0.9909375983373216,
+    "recall": 0.9799139167862267,
+    "allergenClasses": 51,
+    "errors": 4,
+    "latency": 2.4236999997810926,
+    "pairs": [
+      {
+        "true": "buttermilk",
+        "predicted": "textured_vegetable_protein",
+        "count": 2
+      },
+      {
+        "true": "e331_sodium_citrate",
+        "predicted": "e251_sodium_nitrate",
+        "count": 1
+      },
+      {
+        "true": "wheat_flour",
+        "predicted": "wheat_grain",
+        "count": 1
+      }
+    ],
+    "index": [
+      {
+        "index": 0,
+        "slug": "all_purpose_flour",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 1,
+        "slug": "almond",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 2,
+        "slug": "baking_powder",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 3,
+        "slug": "barley",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 4,
+        "slug": "butter",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 5,
+        "slug": "butter_oil",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 6,
+        "slug": "buttermilk",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 7,
+        "slug": "canola_oil",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 8,
+        "slug": "cashew",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 9,
+        "slug": "cheddar_cheese",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 10,
+        "slug": "cheese",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 11,
+        "slug": "cocoa_butter",
+        "support": 9,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 12,
+        "slug": "cocoa_mass",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 13,
+        "slug": "cocoa_powder",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 14,
+        "slug": "condensed_milk",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 15,
+        "slug": "corn_starch",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 16,
+        "slug": "cow_milk",
+        "support": 12,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 17,
+        "slug": "cream",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 18,
+        "slug": "dextrose",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 19,
+        "slug": "e101_riboflavin",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 20,
+        "slug": "e110_sunset_yellow",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 21,
+        "slug": "e123_amaranth",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 22,
+        "slug": "e129_allura_red",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 23,
+        "slug": "e150a_plain_caramel",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 24,
+        "slug": "e150d_sulfite_ammonia_caramel",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 25,
+        "slug": "e160b_annatto",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 26,
+        "slug": "e160c_paprika_extract",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 27,
+        "slug": "e170_calcium_carbonate",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 28,
+        "slug": "e171_titanium_dioxide",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 29,
+        "slug": "e202_potassium_sorbate",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 30,
+        "slug": "e211_sodium_benzoate",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 31,
+        "slug": "e222_sodium_hydrogen_sulfite",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 32,
+        "slug": "e223_sodium_metabisulfite",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 33,
+        "slug": "e250_sodium_nitrite",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 34,
+        "slug": "e251_sodium_nitrate",
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1,
+        "f1": 0.6666666666666666
+      },
+      {
+        "index": 35,
+        "slug": "e260_acetic_acid",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 36,
+        "slug": "e270_lactic_acid",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 37,
+        "slug": "e300_ascorbic_acid",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 38,
+        "slug": "e306_tocopherol_extract",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 39,
+        "slug": "e307_alpha_tocopherol",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 40,
+        "slug": "e310_propyl_gallate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 41,
+        "slug": "e319_tbhq",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 42,
+        "slug": "e320_bha",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 43,
+        "slug": "e321_bht",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 44,
+        "slug": "e322_lecithin",
+        "support": 23,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 45,
+        "slug": "e330_citric_acid",
+        "support": 16,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 46,
+        "slug": "e331_sodium_citrate",
+        "support": 3,
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "index": 47,
+        "slug": "e407_carrageenan",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 48,
+        "slug": "e415_xanthan_gum",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 49,
+        "slug": "e420_sorbitol",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 50,
+        "slug": "e422_glycerol",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 51,
+        "slug": "e440_pectin",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 52,
+        "slug": "e450_diphosphates",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 53,
+        "slug": "e471_mono_and_diglycerides",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 54,
+        "slug": "e472e_datem",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 55,
+        "slug": "e476_pgpr",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 56,
+        "slug": "e481_sodium_stearoyl_lactylate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 57,
+        "slug": "e500_sodium_carbonates",
+        "support": 15,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 58,
+        "slug": "e503_ammonium_carbonates",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 59,
+        "slug": "e508_potassium_chloride",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 60,
+        "slug": "e551_silicon_dioxide",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 61,
+        "slug": "e621_monosodium_glutamate",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 62,
+        "slug": "e627_disodium_guanylate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 63,
+        "slug": "e631_disodium_inosinate",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 64,
+        "slug": "e951_aspartame",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 65,
+        "slug": "e955_sucralose",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 66,
+        "slug": "e965_maltitol",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 67,
+        "slug": "egg_powder",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 68,
+        "slug": "egg_yolk",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 69,
+        "slug": "garlic",
+        "support": 11,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 70,
+        "slug": "ghee",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 71,
+        "slug": "glucose_syrup",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 72,
+        "slug": "hazelnut",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 73,
+        "slug": "lactose",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 74,
+        "slug": "malt",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 75,
+        "slug": "malt_extract",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 76,
+        "slug": "maltodextrin",
+        "support": 9,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 77,
+        "slug": "milk_powder",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 78,
+        "slug": "onion",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 79,
+        "slug": "palm_oil",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 80,
+        "slug": "palm_olein",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 81,
+        "slug": "parmesan_cheese",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 82,
+        "slug": "peanut",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 83,
+        "slug": "peanut_butter",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 84,
+        "slug": "peanut_oil",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 85,
+        "slug": "rice_flour",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 86,
+        "slug": "rye",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 87,
+        "slug": "salmon",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 88,
+        "slug": "salt",
+        "support": 50,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 89,
+        "slug": "semolina",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 90,
+        "slug": "sesame_oil",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 91,
+        "slug": "shrimp",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 92,
+        "slug": "skim_milk_powder",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 93,
+        "slug": "sour_cream",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 94,
+        "slug": "soy_protein_concentrate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 95,
+        "slug": "soy_protein_isolate",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 96,
+        "slug": "soy_sauce",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 97,
+        "slug": "soybean",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 98,
+        "slug": "squid",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 99,
+        "slug": "sunflower_oil",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 100,
+        "slug": "textured_vegetable_protein",
+        "support": 1,
+        "precision": 0.3333333333333333,
+        "recall": 1,
+        "f1": 0.5
+      },
+      {
+        "index": 101,
+        "slug": "vanilla_extract",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 102,
+        "slug": "vital_wheat_gluten",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 103,
+        "slug": "walnut",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 104,
+        "slug": "water",
+        "support": 19,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 105,
+        "slug": "wheat_bran",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 106,
+        "slug": "wheat_flour",
+        "support": 41,
+        "precision": 1,
+        "recall": 0.975609756097561,
+        "f1": 0.9876543209876543
+      },
+      {
+        "index": 107,
+        "slug": "wheat_germ",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 108,
+        "slug": "wheat_grain",
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      {
+        "index": 109,
+        "slug": "wheat_starch",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 110,
+        "slug": "whey",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 111,
+        "slug": "whey_protein_concentrate",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 112,
+        "slug": "whey_protein_isolate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 113,
+        "slug": "whole_egg",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 114,
+        "slug": "whole_milk_powder",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 115,
+        "slug": "yeast",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    ]
+  },
+  {
+    "version": "0.3.1-taxonomy116-recall-calibrated-linearsvc",
+    "release": "0.3.1",
+    "rows": 482,
+    "classes": 110,
+    "accuracy": 0.7261410788381742,
+    "f1": 0.292838754463487,
+    "precision": 0.266620385873907,
+    "macroRecall": 0.33636363636363636,
+    "weighted": 0.6226608504799539,
+    "recall": 0.1568627450980392,
+    "allergenClasses": 51,
+    "errors": 132,
+    "latency": 5.980200001431513,
+    "pairs": [
+      {
+        "true": "soybean",
+        "predicted": "e322_lecithin",
+        "count": 5
+      },
+      {
+        "true": "e300_ascorbic_acid",
+        "predicted": "e330_citric_acid",
+        "count": 4
+      },
+      {
+        "true": "skim_milk_powder",
+        "predicted": "cow_milk",
+        "count": 4
+      },
+      {
+        "true": "e422_glycerol",
+        "predicted": "e471_mono_and_diglycerides",
+        "count": 3
+      },
+      {
+        "true": "cashew",
+        "predicted": "e170_calcium_carbonate",
+        "count": 3
+      },
+      {
+        "true": "e320_bha",
+        "predicted": "e322_lecithin",
+        "count": 3
+      },
+      {
+        "true": "cream",
+        "predicted": "salt",
+        "count": 3
+      },
+      {
+        "true": "e306_tocopherol_extract",
+        "predicted": "cow_milk",
+        "count": 3
+      },
+      {
+        "true": "cocoa_mass",
+        "predicted": "glucose_syrup",
+        "count": 3
+      },
+      {
+        "true": "baking_powder",
+        "predicted": "e500_sodium_carbonates",
+        "count": 3
+      },
+      {
+        "true": "wheat_grain",
+        "predicted": "wheat_flour",
+        "count": 3
+      },
+      {
+        "true": "e476_pgpr",
+        "predicted": "e471_mono_and_diglycerides",
+        "count": 3
+      },
+      {
+        "true": "soy_protein_isolate",
+        "predicted": "vital_wheat_gluten",
+        "count": 3
+      },
+      {
+        "true": "wheat_bran",
+        "predicted": "wheat_flour",
+        "count": 2
+      },
+      {
+        "true": "e250_sodium_nitrite",
+        "predicted": "e500_sodium_carbonates",
+        "count": 2
+      },
+      {
+        "true": "e420_sorbitol",
+        "predicted": "e500_sodium_carbonates",
+        "count": 2
+      },
+      {
+        "true": "e965_maltitol",
+        "predicted": "maltodextrin",
+        "count": 2
+      },
+      {
+        "true": "e955_sucralose",
+        "predicted": "dextrose",
+        "count": 2
+      },
+      {
+        "true": "e508_potassium_chloride",
+        "predicted": "salt",
+        "count": 2
+      },
+      {
+        "true": "e307_alpha_tocopherol",
+        "predicted": "e101_riboflavin",
+        "count": 2
+      },
+      {
+        "true": "barley",
+        "predicted": "e500_sodium_carbonates",
+        "count": 2
+      },
+      {
+        "true": "whole_egg",
+        "predicted": "salt",
+        "count": 2
+      },
+      {
+        "true": "e150a_plain_caramel",
+        "predicted": "e170_calcium_carbonate",
+        "count": 2
+      },
+      {
+        "true": "whey_protein_concentrate",
+        "predicted": "vital_wheat_gluten",
+        "count": 2
+      },
+      {
+        "true": "cheddar_cheese",
+        "predicted": "salt",
+        "count": 2
+      },
+      {
+        "true": "buttermilk",
+        "predicted": "cow_milk",
+        "count": 2
+      },
+      {
+        "true": "e407_carrageenan",
+        "predicted": "e170_calcium_carbonate",
+        "count": 1
+      },
+      {
+        "true": "e508_potassium_chloride",
+        "predicted": "e500_sodium_carbonates",
+        "count": 1
+      },
+      {
+        "true": "e551_silicon_dioxide",
+        "predicted": "salt",
+        "count": 1
+      },
+      {
+        "true": "e951_aspartame",
+        "predicted": "e621_monosodium_glutamate",
+        "count": 1
+      }
+    ],
+    "index": [
+      {
+        "index": 0,
+        "slug": "all_purpose_flour",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 1,
+        "slug": "almond",
+        "support": 6,
+        "precision": 0.8571428571428571,
+        "recall": 1,
+        "f1": 0.9230769230769231
+      },
+      {
+        "index": 2,
+        "slug": "baking_powder",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 3,
+        "slug": "barley",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 4,
+        "slug": "butter",
+        "support": 6,
+        "precision": 0.8571428571428571,
+        "recall": 1,
+        "f1": 0.9230769230769231
+      },
+      {
+        "index": 5,
+        "slug": "butter_oil",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 6,
+        "slug": "buttermilk",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 7,
+        "slug": "canola_oil",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 8,
+        "slug": "cashew",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 9,
+        "slug": "cheddar_cheese",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 10,
+        "slug": "cheese",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 11,
+        "slug": "cocoa_butter",
+        "support": 9,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 12,
+        "slug": "cocoa_mass",
+        "support": 4,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 13,
+        "slug": "cocoa_powder",
+        "support": 5,
+        "precision": 0.7142857142857143,
+        "recall": 1,
+        "f1": 0.8333333333333334
+      },
+      {
+        "index": 14,
+        "slug": "condensed_milk",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 15,
+        "slug": "corn_starch",
+        "support": 6,
+        "precision": 0.8571428571428571,
+        "recall": 1,
+        "f1": 0.9230769230769231
+      },
+      {
+        "index": 16,
+        "slug": "cow_milk",
+        "support": 12,
+        "precision": 0.48,
+        "recall": 1,
+        "f1": 0.6486486486486487
+      },
+      {
+        "index": 17,
+        "slug": "cream",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 18,
+        "slug": "dextrose",
+        "support": 7,
+        "precision": 0.7777777777777778,
+        "recall": 1,
+        "f1": 0.875
+      },
+      {
+        "index": 19,
+        "slug": "e101_riboflavin",
+        "support": 6,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "f1": 0.8
+      },
+      {
+        "index": 20,
+        "slug": "e110_sunset_yellow",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 21,
+        "slug": "e123_amaranth",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 22,
+        "slug": "e129_allura_red",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 23,
+        "slug": "e150a_plain_caramel",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 24,
+        "slug": "e150d_sulfite_ammonia_caramel",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 25,
+        "slug": "e160b_annatto",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 26,
+        "slug": "e160c_paprika_extract",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 27,
+        "slug": "e170_calcium_carbonate",
+        "support": 8,
+        "precision": 0.5714285714285714,
+        "recall": 1,
+        "f1": 0.7272727272727273
+      },
+      {
+        "index": 28,
+        "slug": "e171_titanium_dioxide",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 29,
+        "slug": "e202_potassium_sorbate",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 30,
+        "slug": "e211_sodium_benzoate",
+        "support": 4,
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.8888888888888888
+      },
+      {
+        "index": 31,
+        "slug": "e222_sodium_hydrogen_sulfite",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 32,
+        "slug": "e223_sodium_metabisulfite",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 33,
+        "slug": "e250_sodium_nitrite",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 34,
+        "slug": "e251_sodium_nitrate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 35,
+        "slug": "e260_acetic_acid",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 36,
+        "slug": "e270_lactic_acid",
+        "support": 4,
+        "precision": 0.5714285714285714,
+        "recall": 1,
+        "f1": 0.7272727272727273
+      },
+      {
+        "index": 37,
+        "slug": "e300_ascorbic_acid",
+        "support": 5,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 38,
+        "slug": "e306_tocopherol_extract",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 39,
+        "slug": "e307_alpha_tocopherol",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 40,
+        "slug": "e310_propyl_gallate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 41,
+        "slug": "e319_tbhq",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 42,
+        "slug": "e320_bha",
+        "support": 4,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 43,
+        "slug": "e321_bht",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 44,
+        "slug": "e322_lecithin",
+        "support": 23,
+        "precision": 0.6388888888888888,
+        "recall": 1,
+        "f1": 0.7796610169491526
+      },
+      {
+        "index": 45,
+        "slug": "e330_citric_acid",
+        "support": 16,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "f1": 0.8
+      },
+      {
+        "index": 46,
+        "slug": "e331_sodium_citrate",
+        "support": 3,
+        "precision": 0.5,
+        "recall": 1,
+        "f1": 0.6666666666666666
+      },
+      {
+        "index": 47,
+        "slug": "e407_carrageenan",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 48,
+        "slug": "e415_xanthan_gum",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 49,
+        "slug": "e420_sorbitol",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 50,
+        "slug": "e422_glycerol",
+        "support": 4,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 51,
+        "slug": "e440_pectin",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 52,
+        "slug": "e450_diphosphates",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 53,
+        "slug": "e471_mono_and_diglycerides",
+        "support": 6,
+        "precision": 0.42857142857142855,
+        "recall": 1,
+        "f1": 0.6
+      },
+      {
+        "index": 54,
+        "slug": "e472e_datem",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 55,
+        "slug": "e476_pgpr",
+        "support": 4,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 56,
+        "slug": "e481_sodium_stearoyl_lactylate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 57,
+        "slug": "e500_sodium_carbonates",
+        "support": 15,
+        "precision": 0.5357142857142857,
+        "recall": 1,
+        "f1": 0.6976744186046512
+      },
+      {
+        "index": 58,
+        "slug": "e503_ammonium_carbonates",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 59,
+        "slug": "e508_potassium_chloride",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 60,
+        "slug": "e551_silicon_dioxide",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 61,
+        "slug": "e621_monosodium_glutamate",
+        "support": 4,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "f1": 0.8
+      },
+      {
+        "index": 62,
+        "slug": "e627_disodium_guanylate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 63,
+        "slug": "e631_disodium_inosinate",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 64,
+        "slug": "e951_aspartame",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 65,
+        "slug": "e955_sucralose",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 66,
+        "slug": "e965_maltitol",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 67,
+        "slug": "egg_powder",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 68,
+        "slug": "egg_yolk",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 69,
+        "slug": "garlic",
+        "support": 11,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 70,
+        "slug": "ghee",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 71,
+        "slug": "glucose_syrup",
+        "support": 5,
+        "precision": 0.625,
+        "recall": 1,
+        "f1": 0.7692307692307693
+      },
+      {
+        "index": 72,
+        "slug": "hazelnut",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 73,
+        "slug": "lactose",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 74,
+        "slug": "malt",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 75,
+        "slug": "malt_extract",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 76,
+        "slug": "maltodextrin",
+        "support": 9,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      {
+        "index": 77,
+        "slug": "milk_powder",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 78,
+        "slug": "onion",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 79,
+        "slug": "palm_oil",
+        "support": 8,
+        "precision": 0.8,
+        "recall": 1,
+        "f1": 0.8888888888888888
+      },
+      {
+        "index": 80,
+        "slug": "palm_olein",
+        "support": 7,
+        "precision": 0.875,
+        "recall": 1,
+        "f1": 0.9333333333333333
+      },
+      {
+        "index": 81,
+        "slug": "parmesan_cheese",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 82,
+        "slug": "peanut",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 83,
+        "slug": "peanut_butter",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 84,
+        "slug": "peanut_oil",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 85,
+        "slug": "rice_flour",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 86,
+        "slug": "rye",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 87,
+        "slug": "salmon",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 88,
+        "slug": "salt",
+        "support": 50,
+        "precision": 0.704225352112676,
+        "recall": 1,
+        "f1": 0.8264462809917356
+      },
+      {
+        "index": 89,
+        "slug": "semolina",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 90,
+        "slug": "sesame_oil",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 91,
+        "slug": "shrimp",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 92,
+        "slug": "skim_milk_powder",
+        "support": 4,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 93,
+        "slug": "sour_cream",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 94,
+        "slug": "soy_protein_concentrate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 95,
+        "slug": "soy_protein_isolate",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 96,
+        "slug": "soy_sauce",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 97,
+        "slug": "soybean",
+        "support": 5,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 98,
+        "slug": "squid",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 99,
+        "slug": "sunflower_oil",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 100,
+        "slug": "textured_vegetable_protein",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 101,
+        "slug": "vanilla_extract",
+        "support": 8,
+        "precision": 0.8888888888888888,
+        "recall": 1,
+        "f1": 0.9411764705882353
+      },
+      {
+        "index": 102,
+        "slug": "vital_wheat_gluten",
+        "support": 5,
+        "precision": 0.35714285714285715,
+        "recall": 1,
+        "f1": 0.5263157894736842
+      },
+      {
+        "index": 103,
+        "slug": "walnut",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 104,
+        "slug": "water",
+        "support": 19,
+        "precision": 0.95,
+        "recall": 1,
+        "f1": 0.9743589743589743
+      },
+      {
+        "index": 105,
+        "slug": "wheat_bran",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 106,
+        "slug": "wheat_flour",
+        "support": 41,
+        "precision": 0.7884615384615384,
+        "recall": 1,
+        "f1": 0.8817204301075269
+      },
+      {
+        "index": 107,
+        "slug": "wheat_germ",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 108,
+        "slug": "wheat_grain",
+        "support": 3,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 109,
+        "slug": "wheat_starch",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 110,
+        "slug": "whey",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 111,
+        "slug": "whey_protein_concentrate",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 112,
+        "slug": "whey_protein_isolate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 113,
+        "slug": "whole_egg",
+        "support": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 114,
+        "slug": "whole_milk_powder",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 115,
+        "slug": "yeast",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    ]
+  },
+  {
+    "version": "0.2.1-taxonomy116-recall-tuned-linearsvc",
+    "release": "0.2.1",
+    "rows": 482,
+    "classes": 110,
+    "accuracy": 0.995850622406639,
+    "f1": 0.9881994548661215,
+    "precision": 0.9863636363636363,
+    "macroRecall": 0.9906873614190687,
+    "weighted": 0.995096855401143,
+    "recall": 0.9799139167862267,
+    "allergenClasses": 51,
+    "errors": 2,
+    "latency": 0.937000000703847,
+    "pairs": [
+      {
+        "true": "wheat_flour",
+        "predicted": "wheat_grain",
+        "count": 1
+      },
+      {
+        "true": "whey_protein_isolate",
+        "predicted": "soy_protein_isolate",
+        "count": 1
+      }
+    ],
+    "index": [
+      {
+        "index": 0,
+        "slug": "all_purpose_flour",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 1,
+        "slug": "almond",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 2,
+        "slug": "baking_powder",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 3,
+        "slug": "barley",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 4,
+        "slug": "butter",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 5,
+        "slug": "butter_oil",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 6,
+        "slug": "buttermilk",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 7,
+        "slug": "canola_oil",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 8,
+        "slug": "cashew",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 9,
+        "slug": "cheddar_cheese",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 10,
+        "slug": "cheese",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 11,
+        "slug": "cocoa_butter",
+        "support": 9,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 12,
+        "slug": "cocoa_mass",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 13,
+        "slug": "cocoa_powder",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 14,
+        "slug": "condensed_milk",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 15,
+        "slug": "corn_starch",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 16,
+        "slug": "cow_milk",
+        "support": 12,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 17,
+        "slug": "cream",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 18,
+        "slug": "dextrose",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 19,
+        "slug": "e101_riboflavin",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 20,
+        "slug": "e110_sunset_yellow",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 21,
+        "slug": "e123_amaranth",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 22,
+        "slug": "e129_allura_red",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 23,
+        "slug": "e150a_plain_caramel",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 24,
+        "slug": "e150d_sulfite_ammonia_caramel",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 25,
+        "slug": "e160b_annatto",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 26,
+        "slug": "e160c_paprika_extract",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 27,
+        "slug": "e170_calcium_carbonate",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 28,
+        "slug": "e171_titanium_dioxide",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 29,
+        "slug": "e202_potassium_sorbate",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 30,
+        "slug": "e211_sodium_benzoate",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 31,
+        "slug": "e222_sodium_hydrogen_sulfite",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 32,
+        "slug": "e223_sodium_metabisulfite",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 33,
+        "slug": "e250_sodium_nitrite",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 34,
+        "slug": "e251_sodium_nitrate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 35,
+        "slug": "e260_acetic_acid",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 36,
+        "slug": "e270_lactic_acid",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 37,
+        "slug": "e300_ascorbic_acid",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 38,
+        "slug": "e306_tocopherol_extract",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 39,
+        "slug": "e307_alpha_tocopherol",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 40,
+        "slug": "e310_propyl_gallate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 41,
+        "slug": "e319_tbhq",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 42,
+        "slug": "e320_bha",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 43,
+        "slug": "e321_bht",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 44,
+        "slug": "e322_lecithin",
+        "support": 23,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 45,
+        "slug": "e330_citric_acid",
+        "support": 16,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 46,
+        "slug": "e331_sodium_citrate",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 47,
+        "slug": "e407_carrageenan",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 48,
+        "slug": "e415_xanthan_gum",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 49,
+        "slug": "e420_sorbitol",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 50,
+        "slug": "e422_glycerol",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 51,
+        "slug": "e440_pectin",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 52,
+        "slug": "e450_diphosphates",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 53,
+        "slug": "e471_mono_and_diglycerides",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 54,
+        "slug": "e472e_datem",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 55,
+        "slug": "e476_pgpr",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 56,
+        "slug": "e481_sodium_stearoyl_lactylate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 57,
+        "slug": "e500_sodium_carbonates",
+        "support": 15,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 58,
+        "slug": "e503_ammonium_carbonates",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 59,
+        "slug": "e508_potassium_chloride",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 60,
+        "slug": "e551_silicon_dioxide",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 61,
+        "slug": "e621_monosodium_glutamate",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 62,
+        "slug": "e627_disodium_guanylate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 63,
+        "slug": "e631_disodium_inosinate",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 64,
+        "slug": "e951_aspartame",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 65,
+        "slug": "e955_sucralose",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 66,
+        "slug": "e965_maltitol",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 67,
+        "slug": "egg_powder",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 68,
+        "slug": "egg_yolk",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 69,
+        "slug": "garlic",
+        "support": 11,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 70,
+        "slug": "ghee",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 71,
+        "slug": "glucose_syrup",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 72,
+        "slug": "hazelnut",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 73,
+        "slug": "lactose",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 74,
+        "slug": "malt",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 75,
+        "slug": "malt_extract",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 76,
+        "slug": "maltodextrin",
+        "support": 9,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 77,
+        "slug": "milk_powder",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 78,
+        "slug": "onion",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 79,
+        "slug": "palm_oil",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 80,
+        "slug": "palm_olein",
+        "support": 7,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 81,
+        "slug": "parmesan_cheese",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 82,
+        "slug": "peanut",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 83,
+        "slug": "peanut_butter",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 84,
+        "slug": "peanut_oil",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 85,
+        "slug": "rice_flour",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 86,
+        "slug": "rye",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 87,
+        "slug": "salmon",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 88,
+        "slug": "salt",
+        "support": 50,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 89,
+        "slug": "semolina",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 90,
+        "slug": "sesame_oil",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 91,
+        "slug": "shrimp",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 92,
+        "slug": "skim_milk_powder",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 93,
+        "slug": "sour_cream",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 94,
+        "slug": "soy_protein_concentrate",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 95,
+        "slug": "soy_protein_isolate",
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      {
+        "index": 96,
+        "slug": "soy_sauce",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 97,
+        "slug": "soybean",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 98,
+        "slug": "squid",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 99,
+        "slug": "sunflower_oil",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 100,
+        "slug": "textured_vegetable_protein",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 101,
+        "slug": "vanilla_extract",
+        "support": 8,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 102,
+        "slug": "vital_wheat_gluten",
+        "support": 5,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 103,
+        "slug": "walnut",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 104,
+        "slug": "water",
+        "support": 19,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 105,
+        "slug": "wheat_bran",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 106,
+        "slug": "wheat_flour",
+        "support": 41,
+        "precision": 1,
+        "recall": 0.975609756097561,
+        "f1": 0.9876543209876543
+      },
+      {
+        "index": 107,
+        "slug": "wheat_germ",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 108,
+        "slug": "wheat_grain",
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      {
+        "index": 109,
+        "slug": "wheat_starch",
+        "support": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 110,
+        "slug": "whey",
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 111,
+        "slug": "whey_protein_concentrate",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 112,
+        "slug": "whey_protein_isolate",
+        "support": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "index": 113,
+        "slug": "whole_egg",
+        "support": 2,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "index": 114,
+        "slug": "whole_milk_powder",
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      {
+        "index": 115,
+        "slug": "yeast",
+        "support": 4,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    ]
+  }
+]

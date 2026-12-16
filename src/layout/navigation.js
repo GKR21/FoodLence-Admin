@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Users,
   Activity,
+  ScanSearch,
   ChartNoAxesCombined,
 } from "lucide-react";
 export const pages = {
@@ -19,6 +20,11 @@ export const pages = {
     title: "Scan activity",
     icon: Activity,
     description: "Explore scan volume and safety results by day.",
+  },
+  predictions: {
+    title: "Prediction monitor",
+    icon: ScanSearch,
+    description: "Saved scan signals and unmatched ingredients.",
   },
   quality: {
     title: "Model quality",

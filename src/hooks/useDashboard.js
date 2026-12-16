@@ -1,9 +1,14 @@
 import { useState, useEffect } from "react";
-import { getOverview, searchUsers } from "../api/admin";
+import { getOverview, searchUsers, getPredictions } from "../api/admin";
 export default function useDashboard(session, exit) {
   const [tab, select] = useState("overview");
   const [days, range] = useState(7);
   const [filter, search] = useState({ page: 1, query: "" });
+  const [monitor, setMonitor] = useState({
+    version: "*",
+    kind: "all",
+    page: 1,
+  });
   const [data, update] = useState(session.overview);
   const [error, fail] = useState("");
   const [revision, refresh] = useState(0);
@@ -19,9 +24,11 @@ export default function useDashboard(session, exit) {
     if (!revision || tab === "quality") return;
     const controller = new AbortController();
     const request =
-      tab === "users"
-        ? searchUsers(tokens, filter, controller.signal)
-        : getOverview(tokens, days, controller.signal);
+      tab === "predictions"
+        ? getPredictions(tokens, days, monitor, controller.signal)
+        : tab === "users"
+          ? searchUsers(tokens, filter, controller.signal)
+          : getOverview(tokens, days, controller.signal);
     request
       .then((value) => {
         if (!controller.signal.aborted) update(value);
@@ -32,7 +39,7 @@ export default function useDashboard(session, exit) {
         else fail("Unable to load data. Try refreshing.");
       });
     return () => controller.abort();
-  }, [revision, tab, days, filter]);
+  }, [revision, tab, days, filter, monitor]);
   function reload() {
     update(null);
     fail("");
@@ -42,5 +49,25 @@ export default function useDashboard(session, exit) {
     search({ page, query });
     reload();
   }
-  return { tab, select, days, range, filter, data, error, reload, find };
+  function changeMonitor(fields) {
+    setMonitor((current) => ({ ...current, page: 1, ...fields }));
+    reload();
+  }
+  function changeDays(value) {
+    range(value);
+    setMonitor((current) => ({ ...current, page: 1 }));
+  }
+  return {
+    monitor,
+    changeMonitor,
+    tab,
+    select,
+    days,
+    range: changeDays,
+    filter,
+    data,
+    error,
+    reload,
+    find,
+  };
 }

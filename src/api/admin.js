@@ -37,3 +37,12 @@ export function getAccount(tokens, id, signal) {
 export function changeAccount(tokens, id, body) {
   return api("admin/users/" + id + "/status", tokens, body);
 }
+export function getPredictions(tokens, days, filter, signal) {
+  const params = new URLSearchParams({
+    days,
+    kind: filter.kind,
+    page: filter.page,
+  });
+  if (filter.version !== "*") params.set("version", filter.version);
+  return api("admin/predictions?" + params, tokens, undefined, signal);
+}

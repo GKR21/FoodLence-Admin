@@ -1,0 +1,159 @@
+﻿import React from "react";
+import { ScanLine, CircleHelp, TriangleAlert, Cpu } from "lucide-react";
+import MetricCards from "../components/MetricCards";
+import { percent, ratio } from "../utils/format";
+
+export default function PredictionsPage({ data, filter, change }) {
+  const total =
+    filter.kind === "all" ? data.low + data.unmatched : data[filter.kind];
+  const versions = [
+    ...new Set([
+      ...data.versions,
+      ...(filter.version === "*" ? [] : [filter.version]),
+    ]),
+  ];
+  return (
+    <>
+      <div className="monitorFilters row">
+        <label>
+          Recorded model
+          <select
+            value={filter.version}
+            onChange={(e) => change({ version: e.target.value })}
+          >
+            <option value="*">All versions</option>
+            {versions.map((v) => (
+              <option key={v} value={v}>
+                {v || "No version recorded"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Show mentions
+          <select
+            value={filter.kind}
+            onChange={(e) => change({ kind: e.target.value })}
+          >
+            <option value="all">All flagged mentions</option>
+            <option value="low">Low match score</option>
+            <option value="unmatched">Unmatched</option>
+          </select>
+        </label>
+      </div>
+      <MetricCards
+        items={[
+          [
+            "Flagged scans",
+            data.flagged_scans,
+            ScanLine,
+            "Out of " + data.scans + " completed scans",
+          ],
+          [
+            "Unmatched",
+            data.unmatched,
+            CircleHelp,
+            ratio(data.unmatched, data.mentions) + " of mentions",
+          ],
+          [
+            "Low score",
+            data.low,
+            TriangleAlert,
+            "Best match below " + percent(data.threshold),
+          ],
+          [
+            "Model matches",
+            data.model_matches,
+            Cpu,
+            "Out of " + data.mentions + " mentions",
+          ],
+        ]}
+      />
+      <article>
+        <h2>Mentions to investigate</h2>
+        <p>
+          Scan flags come from the original scan. This list checks each
+          ingredient’s best saved match against the current threshold. Low
+          scores and unmatched phrases do not establish a mistake.
+        </p>
+        <p className="note">
+          The mention filter only changes the table. Scores can come from the
+          knowledge base or the model. Reviewing this page never delays a scan.
+        </p>
+        {data.items.length ? (
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Time (UTC)",
+                    "OCR phrase",
+                    "Signal",
+                    "Best match",
+                    "Method",
+                    "Score",
+                    "Version",
+                  ].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((r, i) => (
+                  <tr key={i}>
+                    <td>
+                      {new Date(r.time)
+                        .toISOString()
+                        .slice(0, 16)
+                        .replace("T", " ")}
+                    </td>
+                    <td className="fragment">
+                      {r.phrase}
+                      {r.precautionary && <p>Precautionary</p>}
+                    </td>
+                    <td>
+                      <span className={"signal " + r.flag}>
+                        {r.flag === "low" ? "Low score" : "Unmatched"}
+                      </span>
+                    </td>
+                    <td>{r.slug || "—"}</td>
+                    <td>{r.method || "—"}</td>
+                    <td>{r.score == null ? "—" : percent(r.score)}</td>
+                    <td title={r.version}>
+                      {r.version?.split("-")[0] || "Unrecorded"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="note">
+            {!data.scans
+              ? "No completed scans for this selection."
+              : "No matching mentions on this page."}
+          </p>
+        )}
+        <footer className="row">
+          <button
+            className="outline"
+            disabled={filter.page <= 1}
+            onClick={() => change({ page: filter.page - 1 })}
+          >
+            Previous
+          </button>
+          <span>
+            Page {filter.page} · {total} mentions
+          </span>
+          <button
+            className="outline"
+            disabled={filter.page * 20 >= total}
+            onClick={() => change({ page: filter.page + 1 })}
+          >
+            Next
+          </button>
+        </footer>
+      </article>
+    </>
+  );
+}

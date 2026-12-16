@@ -46,3 +46,17 @@ export function getPredictions(tokens, days, filter, signal) {
   if (filter.version !== "*") params.set("version", filter.version);
   return api("admin/predictions?" + params, tokens, undefined, signal);
 }
+export function getCatalog(tokens, signal) {
+  return api("admin/kb", tokens, undefined, signal);
+}
+export function getHistory(tokens, before, signal) {
+  return api(
+    "admin/kb/history" + (before ? "?before=" + before : ""),
+    tokens,
+    undefined,
+    signal,
+  );
+}
+export function saveKnowledge(tokens, body) {
+  return api("admin/kb/changes", tokens, body);
+}

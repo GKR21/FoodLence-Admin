@@ -1,0 +1,173 @@
+﻿aside nav small {
+  margin-top: 20px;
+}
+aside nav button {
+  padding-block: 10px;
+  margin-bottom: 3px;
+}
+.kbTools {
+  flex-wrap: wrap;
+}
+.kbTools label {
+  position: relative;
+  flex: 1;
+  min-width: min(280px, 100%);
+}
+.kbTools label svg {
+  position: absolute;
+  left: 12px;
+  top: 11px;
+  color: var(--muted);
+}
+.kbTools input {
+  padding-left: 40px;
+}
+.kbTools select,
+.kbDialog select {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 42px;
+  max-width: 100%;
+}
+.kbLinks {
+  white-space: normal;
+  min-width: 145px;
+}
+.kbLinks span {
+  display: inline-block;
+  margin: 2px;
+}
+.kbSuccess {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.kbHistory details {
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+.kbHistory summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  justify-content: space-between;
+}
+.kbHistory summary:before {
+  content: "+";
+  color: var(--accent);
+  font-size: 20px;
+}
+.kbHistory details[open] summary:before {
+  content: "−";
+}
+.kbHistory summary span {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.kbHistory summary span:last-child {
+  text-align: right;
+}
+.kbHistory details > p {
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.kbHistory td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: 38%;
+  text-align: left;
+  vertical-align: top;
+}
+.kbHistory td:first-child {
+  width: 24%;
+}
+.kbHistory th {
+  text-align: left;
+}
+.kbDialog .versions {
+  margin: 20px 0;
+}
+.kbDialog form label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.kbDialog input,
+.kbDialog textarea,
+.kbDialog select {
+  font-weight: 400;
+  width: 100%;
+}
+.kbDialog input:read-only,
+.kbDialog select:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+.kbDialog form .primary {
+  margin-top: 20px;
+  width: 100%;
+}
+.kbDialog fieldset {
+  margin: 18px 0 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.kbDialog legend,
+.kbEntry button,
+.kbDialog summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.kbEntry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  justify-content: space-between;
+}
+.kbEntry button {
+  padding: 5px;
+}
+.kbReview {
+  margin: 16px 0;
+}
+.kbReview > div {
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.kbReview small {
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kbReview p {
+  margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .kbHistory summary {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kbHistory summary span:last-child {
+    flex-basis: 100%;
+    text-align: left;
+    padding-left: 20px;
+  }
+  .kbDialog .versions {
+    gap: 5px;
+  }
+  .kbDialog .versions button {
+    padding: 8px;
+  }
+  .kbDialog .primary {
+    white-space: normal;
+  }
+}

@@ -1,3 +1,4 @@
+import { pages } from "../layout/navigation";
 import { useState, useEffect } from "react";
 import { getOverview, searchUsers, getPredictions } from "../api/admin";
 export default function useDashboard(session, exit) {
@@ -21,7 +22,7 @@ export default function useDashboard(session, exit) {
     return () => clearTimeout(timer);
   }, []);
   useEffect(() => {
-    if (!revision || tab === "quality") return;
+    if (!revision || pages[tab].kb || tab === "quality") return;
     const controller = new AbortController();
     const request =
       tab === "predictions"
@@ -58,6 +59,7 @@ export default function useDashboard(session, exit) {
     setMonitor((current) => ({ ...current, page: 1 }));
   }
   return {
+    revision,
     monitor,
     changeMonitor,
     tab,

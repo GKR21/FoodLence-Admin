@@ -1,5 +1,9 @@
 import {
   LayoutDashboard,
+  Leaf,
+  ShieldCheck,
+  FlaskConical,
+  History,
   Users,
   Activity,
   ScanSearch,
@@ -25,6 +29,30 @@ export const pages = {
     title: "Prediction monitor",
     icon: ScanSearch,
     description: "Saved scan signals and unmatched ingredients.",
+  },
+  ingredients: {
+    kb: true,
+    title: "Ingredients",
+    icon: Leaf,
+    description: "Manage ingredient records, aliases and allergen links.",
+  },
+  allergens: {
+    kb: true,
+    title: "Allergens",
+    icon: ShieldCheck,
+    description: "Manage allergen groups and inspect their linked ingredients.",
+  },
+  additives: {
+    kb: true,
+    title: "Additives",
+    icon: FlaskConical,
+    description: "Manage E-numbers, categories and concern levels.",
+  },
+  history: {
+    kb: true,
+    title: "Change history",
+    icon: History,
+    description: "Review knowledge base changes and their authors.",
   },
   quality: {
     title: "Model quality",

@@ -17,9 +17,11 @@ import OverviewPage from "../pages/OverviewPage";
 import UsersPage from "../pages/UsersPage";
 import ScanActivityPage from "../pages/ScanActivityPage";
 import PredictionsPage from "../pages/PredictionsPage";
+import KnowledgePage from "../pages/KnowledgePage";
 import ModelQualityPage from "../pages/ModelQualityPage";
 export default function DashboardLayout({ session, exit }) {
   const {
+    revision,
     monitor,
     changeMonitor,
     tab,
@@ -179,7 +181,15 @@ export default function DashboardLayout({ session, exit }) {
               </button>
             </form>
           )}
-          {tab === "quality" ? (
+          {pages[tab].kb ? (
+            <KnowledgePage
+              key={tab}
+              tab={tab}
+              tokens={session.tokens}
+              exit={exit}
+              revision={revision}
+            />
+          ) : tab === "quality" ? (
             <ModelQualityPage />
           ) : error ? (
             <article role="alert">

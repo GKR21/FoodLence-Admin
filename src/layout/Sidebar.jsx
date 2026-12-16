@@ -28,6 +28,11 @@ export default function Sidebar({ tab, open, exit }) {
         <small>INTELLIGENCE</small>
         {nav("quality")}
         {nav("predictions")}
+        <small>KNOWLEDGE BASE</small>
+        {nav("ingredients")}
+        {nav("allergens")}
+        {nav("additives")}
+        {nav("history")}
       </nav>
       <button
         className="signout"

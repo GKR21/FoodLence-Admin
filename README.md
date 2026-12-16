@@ -29,3 +29,9 @@ To add a screen, create its page, define its title and icon in `layout/navigatio
 Run `node scripts/import-benchmarks.mjs ../FoodLence-Backend` when refreshing saved evaluation results. The importer checks the shared test hash and class support, exports aggregate scores and copies the original matrix images. The client bundle and matrix files are public. Keep raw examples out of both.
 
 Prediction monitor uses the protected `GET /api/v1/admin/predictions` endpoint. It shows one best stored match per mention and a separate count of scans flagged at processing time. Current thresholds can differ from historical settings. This page is read-only and cannot measure live accuracy without verified reference labels.
+
+## Knowledge base
+
+Use Ingredients or Additives to manage individual records, aliases and allergen mappings. Open Allergens to manage groups and see linked ingredients. Check the source evidence before confirming a change. Adding a mapping to a neutral ingredient makes it an allergen source. Existing ingredient names, slugs, E-numbers and group codes stay fixed. Use Change history to inspect old and new values.
+
+The dashboard reads the current catalog through the protected /api/v1/admin/kb routes. A stale catalog requires refreshing before saving. The setup uses the existing database audit triggers. No additional database migration is needed.

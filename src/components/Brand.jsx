@@ -1,10 +1,14 @@
 import React from "react";
-import { ScanLine } from "lucide-react";
 
 export default function Brand() {
   return (
     <strong className="brand">
-      <ScanLine size={32} />
+      <img
+        className="brandMark"
+        src="/foodlence_app_icon.png"
+        alt=""
+        aria-hidden="true"
+      />
       <span>FoodLence</span>
     </strong>
   );

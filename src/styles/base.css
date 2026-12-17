@@ -144,7 +144,11 @@ small {
   line-height: 1;
   color: white;
 }
-.brand svg {
-  color: #bcf58b;
+.brandMark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   flex: none;
+  object-fit: cover;
+  box-shadow: 0 3px 10px #001c1740;
 }

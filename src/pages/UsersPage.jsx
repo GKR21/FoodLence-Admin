@@ -1,18 +1,12 @@
 import AccountDialog from "../components/AccountDialog";
 import React, { useState } from "react";
 import { num } from "../utils/format";
-export default function UsersPage({
-  data,
-  filter,
-  find,
-  tokens,
-  exit,
-  reload,
-}) {
+export default function UsersPage({ data, filter, find, tokens, exit, saved }) {
   const [account, view] = useState(null);
   return (
     <article>
       <h2>Account directory</h2>
+      {filter.query && <p>Search results for “{filter.query}”</p>}
       <div className="scroll">
         <table>
           <thead>
@@ -30,8 +24,8 @@ export default function UsersPage({
             </tr>
           </thead>
           <tbody>
-            {data.items.map((u, i) => (
-              <tr key={i}>
+            {data.items.map((u) => (
+              <tr key={u.user_id}>
                 <td>
                   <b>{u.display_name}</b>
                   <p>{u.email}</p>
@@ -84,9 +78,9 @@ export default function UsersPage({
           tokens={tokens}
           exit={exit}
           close={() => view(null)}
-          saved={() => {
+          saved={(active) => {
             view(null);
-            reload();
+            saved(active);
           }}
         />
       )}

@@ -1,4 +1,4 @@
-import { Growth } from "../components/Insights";
+import { comparison, Growth } from "../components/Insights";
 import React from "react";
 import {
   ScanLine,
@@ -17,25 +17,36 @@ export default function OverviewPage({ data, open }) {
   const benchmark = reports[0];
   const sum = (key) => data.daily.reduce((n, d) => n + d[key], 0);
   const total = sum("scans");
-  const period = "Last " + data.daily.length + " days";
+  const period = data.daily.length + "-day total";
   return (
     <>
       <MetricCards
+        className="overviewMetrics"
         items={[
+          [
+            "Completed scans",
+            total,
+            ScanLine,
+            data.previous ? comparison(total, data.previous.scans) : period,
+          ],
           ["Total users", data.users.total, Users, "All accounts"],
           [
             "Active accounts",
             data.users.active,
             UserCheck,
-            "Currently enabled",
+            data.users.total
+              ? ratio(data.users.active, data.users.total) + " of accounts"
+              : "Currently enabled",
           ],
-          ["Completed scans", total, ScanLine, period],
           [
             "Low confidence",
             sum("low_confidence"),
             TriangleAlert,
             total
-              ? ratio(sum("low_confidence"), total) + " of scans"
+              ? ratio(sum("low_confidence"), total) +
+                " of " +
+                data.daily.length +
+                "-day scans"
               : "No scans in this period",
           ],
         ]}

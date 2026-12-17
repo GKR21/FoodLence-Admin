@@ -14,7 +14,7 @@ export const pages = {
   overview: {
     title: "Overview",
     icon: LayoutDashboard,
-    description: "Account and scan performance at a glance.",
+    description: "Current accounts and completed scans for the selected UTC dates.",
   },
   users: {
     title: "Users",

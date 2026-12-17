@@ -20,7 +20,7 @@ export default function Sidebar({ tab, open, exit }) {
   return (
     <aside>
       <Brand />
-      <nav>
+      <nav id="dashboardNavigation" aria-label="Admin pages">
         <small>WORKSPACE</small>
         {nav("overview")}
         {nav("users")}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   LogOut,
   Search,
@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
+import SystemHealth from "../components/SystemHealth";
 import ThemeToggle from "../components/ThemeToggle";
 import Sidebar from "./Sidebar";
 import { pages } from "./navigation";
@@ -20,7 +21,6 @@ import PredictionsPage from "../pages/PredictionsPage";
 import KnowledgePage from "../pages/KnowledgePage";
 import ModelQualityPage from "../pages/ModelQualityPage";
 import FeedbackPage from "../pages/FeedbackPage";
-import { getCatalog } from "../api/admin";
 export default function DashboardLayout({ session, exit }) {
   const {
     revision,
@@ -41,37 +41,60 @@ export default function DashboardLayout({ session, exit }) {
   const [compact, toggle] = useState(
     localStorage.getItem("compact") === "true",
   );
+  const launcher = useRef(null);
+  const title = useRef(null);
   const [drawer, show] = useState(false);
   const [profile, menu] = useState(false);
-  const [catalog, setCatalog] = useState([]);
-  useEffect(() => {
-    if (tab !== "feedback") return;
-    const ctl = new AbortController();
-    getCatalog(session.tokens, ctl.signal)
-      .then((v) => setCatalog(v.ingredients))
-      .catch(() => {});
-    return () => ctl.abort();
-  }, [tab, session.tokens]);
+  const [notice, notify] = useState(null);
+  function reviewed(message, conflict = false) {
+    notify({ message, conflict });
+    if (
+      feedback.page > 1 &&
+      data.items.length === 1 &&
+      feedback.status === "pending"
+    ) {
+      changeFeedback({ page: feedback.page - 1 });
+    } else reload();
+  }
   const name = session.user.display_name;
   const scans = tab === "overview" || tab === "scans" || tab === "predictions";
   function open(i) {
     show(false);
     menu(false);
+    if (i === tab && drawer)
+      requestAnimationFrame(() => launcher.current?.focus());
     if (i !== tab) {
+      notify(null);
       select(i);
       reload();
     }
   }
   useEffect(() => {
+    document.title = pages[tab].title + " · FoodLence Admin";
+    window.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, [tab]);
+  useEffect(() => {
+    if (!drawer) return;
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const closeOnResize = () => {
+      if (desktop.matches) show(false);
+    };
+    desktop.addEventListener("change", closeOnResize);
+    document.querySelector("aside [aria-current]")?.focus();
+    return () => desktop.removeEventListener("change", closeOnResize);
+  }, [drawer]);
+  useEffect(() => {
     const close = (e) => {
       if (e.key === "Escape") {
+        if (drawer) requestAnimationFrame(() => launcher.current?.focus());
         show(false);
         menu(false);
       }
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, []);
+  }, [drawer]);
   return (
     <main
       className={
@@ -82,11 +105,14 @@ export default function DashboardLayout({ session, exit }) {
         <button
           aria-label="Close navigation"
           className="veil"
-          onClick={() => show(false)}
+          onClick={() => {
+            show(false);
+            requestAnimationFrame(() => launcher.current?.focus());
+          }}
         />
       )}
       <Sidebar tab={tab} open={open} exit={exit} />
-      <section className="workspace">
+      <section className="workspace" inert={drawer}>
         <header className="row">
           <button
             className="icon desktop"
@@ -100,6 +126,9 @@ export default function DashboardLayout({ session, exit }) {
           </button>
           <button
             className="icon mobile"
+            ref={launcher}
+            aria-controls="dashboardNavigation"
+            aria-expanded={drawer}
             aria-label="Open navigation"
             onClick={() => show(true)}
           >
@@ -108,10 +137,12 @@ export default function DashboardLayout({ session, exit }) {
           <span className="crumb">
             Workspace <ChevronRight size={15} />
           </span>
-          <b>{pages[tab].title}</b>
+          <b className="pageName">{pages[tab].title}</b>
+          <SystemHealth />
           <ThemeToggle />
           <button
             className="account"
+            aria-label={"Account menu for " + name}
             aria-expanded={profile}
             onClick={() => menu(!profile)}
           >
@@ -143,7 +174,9 @@ export default function DashboardLayout({ session, exit }) {
         <section className="content">
           <div className="row heading">
             <div>
-              <h1>{pages[tab].title}</h1>
+              <h1 tabIndex={-1} ref={title}>
+                {pages[tab].title}
+              </h1>
               <p>{pages[tab].description}</p>
             </div>
             {scans && (
@@ -158,6 +191,7 @@ export default function DashboardLayout({ session, exit }) {
                   }}
                 >
                   <option value="7">Last 7 days</option>
+                  <option value="14">Last 14 days</option>
                   <option value="30">Last 30 days</option>
                 </select>
               </label>
@@ -167,7 +201,10 @@ export default function DashboardLayout({ session, exit }) {
                 title="Refresh"
                 className="outline"
                 aria-label="Refresh"
-                onClick={reload}
+                onClick={() => {
+                  notify(null);
+                  reload();
+                }}
               >
                 <RefreshCw />
               </button>
@@ -178,10 +215,12 @@ export default function DashboardLayout({ session, exit }) {
               className="search row"
               onSubmit={(e) => {
                 e.preventDefault();
-                find(1, e.currentTarget.elements.query.value);
+                notify(null);
+                find(1, e.currentTarget.elements.query.value.trim());
               }}
             >
               <input
+                type="search"
                 aria-label="Name or email"
                 placeholder="Search by name or email"
                 name="query"
@@ -194,6 +233,14 @@ export default function DashboardLayout({ session, exit }) {
               </button>
             </form>
           )}
+          {notice && (
+            <p
+              role={notice.conflict ? "alert" : "status"}
+              className={notice.conflict ? "" : "kbSuccess"}
+            >
+              {notice.message}
+            </p>
+          )}
           {pages[tab].kb ? (
             <KnowledgePage
               key={tab}
@@ -204,25 +251,29 @@ export default function DashboardLayout({ session, exit }) {
             />
           ) : tab === "quality" ? (
             <ModelQualityPage />
-          ) : tab === "feedback" ? (
-            <FeedbackPage
-              data={data}
-              filter={feedback}
-              change={changeFeedback}
-              tokens={session.tokens}
-              ingredients={catalog}
-              exit={exit}
-              saved={reload}
-            />
           ) : error ? (
-            <article role="alert">
+            <article className="row" role="alert">
               {error}
-              <button onClick={reload}>Retry</button>
+              <button className="outline" onClick={reload}>
+                Retry
+              </button>
             </article>
           ) : !data ? (
             <div className="skeleton" role="status">
               Loading…
             </div>
+          ) : tab === "feedback" ? (
+            <FeedbackPage
+              data={data}
+              filter={feedback}
+              change={(fields) => {
+                notify(null);
+                changeFeedback(fields);
+              }}
+              tokens={session.tokens}
+              exit={exit}
+              saved={reviewed}
+            />
           ) : tab === "predictions" ? (
             <PredictionsPage
               data={data}
@@ -235,10 +286,20 @@ export default function DashboardLayout({ session, exit }) {
             <UsersPage
               tokens={session.tokens}
               exit={exit}
-              reload={reload}
+              saved={(active) => {
+                notify({
+                  message: active
+                    ? "Account reactivated."
+                    : "Account suspended.",
+                });
+                reload();
+              }}
               data={data}
               filter={filter}
-              find={find}
+              find={(page) => {
+                notify(null);
+                find(page);
+              }}
             />
           ) : (
             <ScanActivityPage data={data} />

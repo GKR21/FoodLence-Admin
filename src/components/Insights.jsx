@@ -1,8 +1,8 @@
-﻿import React from "react";
+import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { date, num } from "../utils/format";
 
-function comparison(value, previous) {
+export function comparison(value, previous) {
   if (!previous)
     return previous === 0
       ? "Previous period had zero"
@@ -12,11 +12,10 @@ function comparison(value, previous) {
 }
 
 export function Growth({ data, open }) {
-  if (!data.registrations)
+  if (!data.registrations?.length)
     return <p className="note">Update the API to see registration trends.</p>;
   const total = data.registrations.reduce((s, d) => s + d.total, 0);
   const peak = Math.max(1, ...data.registrations.map((d) => d.total));
-  const scans = data.daily.reduce((s, d) => s + d.scans, 0);
   const last = data.registrations.at(-1);
   return (
     <div className="insights">
@@ -24,7 +23,7 @@ export function Growth({ data, open }) {
         <h2>Mobile registrations</h2>
         <div className="stat row">
           <b>{num(total)}</b>
-          <p>{comparison(total, data.previous.registrations)}</p>
+          <p>{comparison(total, data.previous?.registrations)}</p>
         </div>
         <div className="bars">
           {data.registrations.map((d) => (
@@ -43,21 +42,7 @@ export function Growth({ data, open }) {
           <p>{date(last.day)} UTC</p>
         </div>
       </article>
-      <article className="comparison">
-        <h2>Scan volume</h2>
-        <div className="stat row">
-          <b>{num(scans)}</b>
-          <p>{comparison(scans, data.previous.scans)}</p>
-        </div>
-        <p>
-          {num(data.previous.scans)} completed scans in the previous period.
-          Both periods cover the same duration, including today’s partial UTC
-          day.
-        </p>
-        <button className="outline" onClick={() => open("scans")}>
-          Explore scans <ArrowRight />
-        </button>
-      </article>
+      <RecentScans recent={data.recent} open={open} />
     </div>
   );
 }
@@ -90,54 +75,95 @@ export function ScanInsights({ data }) {
           </div>
         ))}
       </article>
-      <article>
-        <h2>Recent scans</h2>
-        <p>Latest 10 completed scans within the selected period.</p>
-        {!data.recent.length ? (
-          <p className="note">No completed scans in this period.</p>
-        ) : (
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Time (UTC)</th>
-                  <th>Result</th>
-                  <th>Low confidence</th>
-                  <th>Duration</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recent.map((r, i) => (
-                  <tr key={i}>
-                    <td>
-                      {new Date(r.scanned_at)
-                        .toISOString()
-                        .slice(5, 19)
-                        .replace("T", " ")}
-                    </td>
-                    <td>
-                      <span className="row outcomeLabel">
-                        <i
-                          style={{
-                            background: "var(--" + r.safety_result + ")",
-                          }}
-                        />
-                        {r.safety_result}
-                      </span>
-                    </td>
-                    <td>{r.is_low_confidence ? "Yes" : "No"}</td>
-                    <td>
-                      {r.processing_ms == null
-                        ? "—"
-                        : num(r.processing_ms) + " ms"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </article>
+      <RecentScans recent={data.recent} />
     </div>
+  );
+}
+
+function RecentScans({ recent = [], open }) {
+  const [outcome, select] = useState("");
+  const rows = open
+    ? recent.slice(0, 4)
+    : recent.filter(
+        (r) =>
+          !outcome ||
+          (outcome === "low"
+            ? r.is_low_confidence
+            : r.safety_result === outcome),
+      );
+  return (
+    <article>
+      <div className="row ends">
+        <h2>Recent scans</h2>
+        {!open && (
+          <select
+            className="outcomeFilter"
+            aria-label="Filter recent scans"
+            value={outcome}
+            onChange={(e) => select(e.target.value)}
+          >
+            <option value="">All results</option>
+            <option value="safe">Safe</option>
+            <option value="caution">Caution</option>
+            <option value="unsafe">Unsafe</option>
+            <option value="low">Low confidence</option>
+          </select>
+        )}
+        {open && (
+          <button className="detailsButton" onClick={() => open("scans")}>
+            View activity <ArrowRight />
+          </button>
+        )}
+      </div>
+      <p>Latest {open ? 4 : 10} completed scans in this period.</p>
+      {!rows.length ? (
+        <p className="note">
+          {outcome
+            ? "No matching scans in the latest 10."
+            : "No completed scans in this period."}
+        </p>
+      ) : (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Result</th>
+                <th>Low confidence</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td>
+                    {new Date(r.scanned_at)
+                      .toISOString()
+                      .slice(5, 19)
+                      .replace("T", " ")}
+                  </td>
+                  <td>
+                    <span className="row outcomeLabel">
+                      <i
+                        style={{
+                          background: "var(--" + r.safety_result + ")",
+                        }}
+                      />
+                      {r.safety_result}
+                    </span>
+                  </td>
+                  <td>{r.is_low_confidence ? "Yes" : "No"}</td>
+                  <td>
+                    {r.processing_ms == null
+                      ? "—"
+                      : num(r.processing_ms) + " ms"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </article>
   );
 }

@@ -1,8 +1,10 @@
 const apiOrigin = (import.meta.env.VITE_API_ORIGIN || "").replace(/\/+$/, "");
 async function api(path, tokens, body, signal) {
+  const timeout = AbortSignal.timeout(30000);
   const response = await fetch(apiOrigin + "/api/v1/" + path, {
     method: body ? "POST" : "GET",
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    redirect: "error",
     cache: "no-store",
     headers: {
       ...(tokens && { Authorization: "Bearer " + tokens.access_token }),
@@ -62,7 +64,7 @@ export function saveKnowledge(tokens, body) {
 }
 export function getFeedback(tokens, status, page, signal) {
   return api(
-    "admin/feedback?status=" + status + "&page=" + page,
+    "admin/feedback?" + new URLSearchParams({ status, page }),
     tokens,
     undefined,
     signal,
@@ -70,4 +72,40 @@ export function getFeedback(tokens, status, page, signal) {
 }
 export function reviewFeedback(tokens, id, body) {
   return api("admin/feedback/" + id + "/review", tokens, body);
+}
+
+export async function getReadiness(signal) {
+  const response = await fetch(apiOrigin + "/health/ready", {
+    signal,
+    cache: "no-store",
+    credentials: "omit",
+  });
+  if (!response.ok && response.status !== 503)
+    throw new Error("Health unavailable");
+  const data = await response.json();
+  // Only expose known public fields. Diagnostics can include internal exceptions.
+  const connected = data.database?.connected;
+  return {
+    status:
+      response.status === 503 || data.status === "degraded"
+        ? "Degraded"
+        : data.status === "ready"
+          ? "Ready"
+          : "Unavailable",
+    database:
+      connected === true
+        ? "Connected"
+        : connected === false
+          ? "Disconnected"
+          : null,
+    model:
+      typeof data.ml_model_version === "string" ? data.ml_model_version : null,
+    engine:
+      data.engine_mode === "ml_hybrid"
+        ? "Hybrid"
+        : data.engine_mode === "kb_deterministic"
+          ? "Knowledge base"
+          : null,
+    timestamp: data.timestamp,
+  };
 }

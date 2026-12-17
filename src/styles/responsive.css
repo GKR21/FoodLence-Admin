@@ -109,7 +109,7 @@
   .snapshot button {
     margin-left: auto;
   }
-  .tick:nth-last-of-type(even) {
+  .tick.minor {
     visibility: hidden;
   }
   .search .primary {
@@ -129,5 +129,81 @@
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+.heading h1:focus {
+  outline: none;
+}
+body:has(.drawer, dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .pageName {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  header.row {
+    gap: 5px;
+  }
+  header .icon,
+  .account {
+    flex-shrink: 0;
+  }
+  .account {
+    padding-inline: 4px;
+  }
+  .queue .scroll {
+    margin-inline: 0;
+  }
+  .queue thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .queue table,
+  .queue tbody {
+    display: block;
+  }
+  .queue tr {
+    padding: 14px 0;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr auto;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+  .queue td {
+    border: none;
+    padding: 0;
+    min-width: 0;
+    max-width: none;
+    white-space: normal;
+  }
+  .queue .fragment {
+    grid-column: 1 / -1;
+  }
+  .queue .fragment::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .queue td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .queue td:last-child {
+    grid-column: 1 / -1;
+  }
+  .queue .detailsButton {
+    width: 100%;
+    border: 1px solid var(--border);
+    min-height: 40px;
   }
 }

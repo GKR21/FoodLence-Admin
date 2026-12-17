@@ -1,33 +1,41 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Brand from "../components/Brand";
 import LoginArtwork from "../components/LoginArtwork";
 import ThemeToggle from "../components/ThemeToggle";
 import { getOverview, login, logout } from "../api/admin";
 export default function LoginPage({ onLogin, message }) {
+  useEffect(() => {
+    document.title = "Sign in · FoodLence Admin";
+  }, []);
   const [visible, show] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(message);
+  const [error, setError] = useState(null);
+  const notice = error ?? message;
   async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError("");
     let session;
     try {
       session = await login(fields);
+      const expiresAt = Date.now() + session.tokens.expires_in * 1000;
       const overview = await getOverview(session.tokens);
-      onLogin({ ...session, overview });
+      onLogin({ ...session, overview, expiresAt });
     } catch (e) {
       if (session) logout(session.tokens).catch(() => {});
       setError(
-        e.status === 403
-          ? "Administrator access required."
-          : e.status === 401
-            ? "Check your email and password."
-            : e.status === 429
-              ? "Too many attempts. Try again shortly."
-              : "Unable to sign in. Check your connection or API.",
+        session && ![401, 403].includes(e.status)
+          ? "Could not load the admin overview. Try signing in again."
+          : e.status === 403
+            ? "Administrator access required."
+            : e.status === 401
+              ? "Check your email and password."
+              : e.status === 429
+                ? "Too many attempts. Try again shortly."
+                : "Unable to sign in. Check your connection or API.",
       );
       setBusy(false);
     }
@@ -52,6 +60,7 @@ export default function LoginPage({ onLogin, message }) {
           id="email"
           type="email"
           name="email"
+          maxLength={255}
           autoComplete="username"
           required
         />
@@ -60,6 +69,7 @@ export default function LoginPage({ onLogin, message }) {
           <input
             id="password"
             name="password"
+            maxLength={72}
             type={visible ? "text" : "password"}
             autoComplete="current-password"
             required
@@ -72,7 +82,7 @@ export default function LoginPage({ onLogin, message }) {
             {visible ? <EyeOff /> : <Eye />}
           </button>
         </div>
-        {error && <p role="alert">{error}</p>}
+        {notice && <p role="alert">{notice}</p>}
         <button className="primary" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
           <ArrowRight />

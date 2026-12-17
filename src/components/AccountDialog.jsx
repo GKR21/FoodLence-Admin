@@ -1,4 +1,4 @@
-﻿import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { X, ShieldCheck, Ban, History } from "lucide-react";
 import { getAccount, changeAccount } from "../api/admin";
 
@@ -47,16 +47,18 @@ export default function AccountDialog({ account, tokens, close, saved, exit }) {
     if (busy) return;
     lock(true);
     try {
-      await changeAccount(tokens, account.user_id, {
+      const updated = await changeAccount(tokens, account.user_id, {
         active: !details.is_active,
         confirmed: true,
         reason: reason.trim(),
         version: details.version,
       });
-      saved();
+      saved(updated.is_active);
     } catch (e) {
       if (e.status === 401) return exit("Session expired.");
+      if (e.status === 403) return exit("Account access denied.");
       ask(false);
+      edit("");
       set(null);
       fail(
         e.status === 409

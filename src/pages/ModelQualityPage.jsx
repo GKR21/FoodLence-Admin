@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import {
   ChartNoAxesCombined,
   ShieldCheck,
@@ -8,15 +8,20 @@ import {
 } from "lucide-react";
 import MetricCards from "../components/MetricCards";
 import reports from "../data/benchmark.json";
-import { percent } from "../utils/format";
+import { percent, utc } from "../utils/format";
 
 function Matrix({ model }) {
   const [query, search] = useState("");
-  const rows = model.index.filter(
-    (c) =>
-      c.slug.includes(query.toLowerCase().trim().replaceAll(" ", "_")) ||
-      String(c.index) === query.trim(),
-  );
+  const [coverage, setCoverage] = useState("all");
+  const term = query.trim().toLowerCase().replaceAll(" ", "_");
+  const rows = model.index.filter((c) => {
+    if (!c.slug.includes(term) && String(c.index) !== term) return false;
+    if (coverage === "missing") return c.support === 0;
+    if (coverage === "errors")
+      return c.support > 0 && Number.isFinite(c.f1) && c.f1 < 1;
+    return true;
+  });
+  if (coverage === "errors") rows.sort((a, b) => a.f1 - b.f1 || a.index - b.index);
   const path = "/matrices/" + model.release + ".png";
   return (
     <article className="matrix">
@@ -34,13 +39,27 @@ function Matrix({ model }) {
           <img src={path} alt={"Confusion matrix for v" + model.release} />
         </a>
         <div>
-          <input
-            type="search"
-            aria-label="Search class index"
-            placeholder="Class number or ingredient"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <div className="row classFilters">
+            <input
+              type="search"
+              aria-label="Search class index"
+              placeholder="Class number or ingredient"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            <select
+              aria-label="Filter classes"
+              value={coverage}
+              onChange={(e) => setCoverage(e.target.value)}
+            >
+              <option value="all">All classes</option>
+              <option value="errors">F1 below 100%, lowest first</option>
+              <option value="missing">No test examples</option>
+            </select>
+          </div>
+          <p role="status">
+            {rows.length} of {model.index.length} classes
+          </p>
           <div className="scroll">
             <table>
               <thead>
@@ -50,7 +69,9 @@ function Matrix({ model }) {
                   <th>Rows</th>
                   <th>Precision</th>
                   <th>Recall</th>
-                  <th>F1</th>
+                  <th aria-sort={coverage === "errors" ? "ascending" : "none"}>
+                    F1
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -116,9 +137,39 @@ export default function ModelQualityPage() {
       <article>
         <h2>Model comparison</h2>
         <p>
-          Same internal split. Each model picks its highest scoring label
-          without confidence filtering or knowledge base fallback.
+          Each model picks its highest scoring label on the same internal test
+          split without confidence filtering or knowledge base fallback.
         </p>
+        <details className="methodology">
+          <summary>Evaluation source and metric definitions</summary>
+          <p>Model {m.version}</p>
+          <p>
+            Snapshot imported {utc(m.importedAt)} from the saved backend
+            evaluation. Evaluation time unavailable.
+          </p>
+          <p>
+            Internal OCR test split · SHA-256 <code>{m.testHash}</code>
+          </p>
+          <dl>
+            <dt>Accuracy</dt>
+            <dd>
+              Share of test rows where the top prediction matched the expected
+              class.
+            </dd>
+            <dt>Macro F1</dt>
+            <dd>
+              Mean of individual F1 scores across classes with test examples.
+              Each class counts equally.
+            </dd>
+            <dt>Allergen recall</dt>
+            <dd>
+              Recall reported for the {m.allergenClasses} allergen classes in
+              the test set.
+            </dd>
+            <dt>CPU p95</dt>
+            <dd>Processing time at the 95th percentile for one phrase.</dd>
+          </dl>
+        </details>
         <div className="scroll">
           <table>
             <thead>
@@ -158,7 +209,11 @@ export default function ModelQualityPage() {
                     <td key={i}>{percent(v)}</td>
                   ))}
                   <td>{r.errors}</td>
-                  <td>{r.latency.toFixed(2)} ms</td>
+                  <td>
+                    {Number.isFinite(r.latency)
+                      ? r.latency.toFixed(2) + " ms"
+                      : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

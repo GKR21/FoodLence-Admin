@@ -609,3 +609,17 @@ test("a catalog conflict requires reloading and reviewing a new revision", async
   }
   await expect(page.getByText(/Change saved/)).toBeVisible();
 });
+
+test("keyboard users can bypass navigation and return from the profile panel", async ({ page }) => {
+  await login(page);
+  await button(page, "Skip to content").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  const account = button(page, "Account menu for Reviewer");
+  await account.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#profilePanel button")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(account).toBeFocused();
+  await expect(account).toHaveAttribute("aria-expanded", "false");
+});

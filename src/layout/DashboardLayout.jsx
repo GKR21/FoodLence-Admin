@@ -46,8 +46,13 @@ export default function DashboardLayout({ session, exit }) {
   );
   const launcher = useRef(null);
   const title = useRef(null);
+  const accountMenu = useRef(null);
+  const profileAction = useRef(null);
   const [drawer, show] = useState(false);
   const [profile, menu] = useState(false);
+  useEffect(() => {
+    if (profile) profileAction.current?.focus();
+  }, [profile]);
   const [notice, notify] = useState(null);
   function reviewed(message, conflict = false) {
     notify({ message, conflict });
@@ -91,19 +96,25 @@ export default function DashboardLayout({ session, exit }) {
     const close = (e) => {
       if (e.key === "Escape") {
         if (drawer) requestAnimationFrame(() => launcher.current?.focus());
+        if (profile) accountMenu.current?.focus();
         show(false);
         menu(false);
       }
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [drawer]);
+  }, [drawer, profile]);
   return (
     <main
       className={
         "console " + (compact ? "compact " : "") + (drawer ? "drawer" : "")
       }
     >
+      {!drawer && (
+        <button className="skipLink primary" onClick={() => title.current?.focus()}>
+          Skip to content
+        </button>
+      )}
       {drawer && (
         <button
           aria-label="Close navigation"
@@ -144,7 +155,9 @@ export default function DashboardLayout({ session, exit }) {
           <SystemHealth />
           <ThemeToggle />
           <button
+            ref={accountMenu}
             className="account"
+            aria-controls={profile ? "profilePanel" : undefined}
             aria-label={"Account menu for " + name}
             aria-expanded={profile}
             onClick={() => menu(!profile)}
@@ -161,12 +174,22 @@ export default function DashboardLayout({ session, exit }) {
               <button
                 className="veil transparent"
                 aria-label="Close profile"
-                onClick={() => menu(false)}
+                tabIndex={-1}
+                onClick={() => {
+                  menu(false);
+                  accountMenu.current?.focus();
+                }}
               />
-              <article className="popover">
+              <article
+                id="profilePanel"
+                className="popover"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) menu(false);
+                }}
+              >
                 <b>{name}</b>
                 <p>Administrator</p>
-                <button onClick={() => exit("")}>
+                <button ref={profileAction} onClick={() => exit("")}>
                   <LogOut />
                   Sign out
                 </button>

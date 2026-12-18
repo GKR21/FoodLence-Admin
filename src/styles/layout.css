@@ -194,3 +194,14 @@ article {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+.skipLink {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 7;
+  transform: translateY(-160%);
+}
+.skipLink:focus {
+  transform: none;
+}

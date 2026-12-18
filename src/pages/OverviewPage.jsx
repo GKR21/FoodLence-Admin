@@ -29,13 +29,13 @@ export default function OverviewPage({ data, open }) {
             ScanLine,
             data.previous ? comparison(total, data.previous.scans) : period,
           ],
-          ["Total users", data.users.total, Users, "All accounts"],
+          ["Total users", data.users.total, Users, "All accounts as of refresh"],
           [
             "Active accounts",
             data.users.active,
             UserCheck,
             data.users.total
-              ? ratio(data.users.active, data.users.total) + " of accounts"
+              ? ratio(data.users.active, data.users.total) + " of current accounts"
               : "Currently enabled",
           ],
           [
@@ -62,7 +62,7 @@ export default function OverviewPage({ data, open }) {
         </div>
         <div>
           <h2>Model quality</h2>
-          <p>v{benchmark.version.split("-")[0]} · Internal evaluation</p>
+          <p>v{benchmark.release} · Saved internal test split</p>
         </div>
         <div>
           <p>Accuracy</p>

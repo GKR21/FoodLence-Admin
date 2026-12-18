@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
+import { reportingWindow } from "../utils/format";
 import SystemHealth from "../components/SystemHealth";
 import ThemeToggle from "../components/ThemeToggle";
 import Sidebar from "./Sidebar";
@@ -178,6 +179,12 @@ export default function DashboardLayout({ session, exit }) {
                 {pages[tab].title}
               </h1>
               <p>{pages[tab].description}</p>
+              {scans && data && (
+                <p className="periodSource">
+                  {tab === "predictions" ? "Stored predictions" : "Completed scans"}
+                  {" · "}{reportingWindow(data.as_of, days)}
+                </p>
+              )}
             </div>
             {scans && (
               <label className="period">
@@ -322,15 +329,6 @@ export default function DashboardLayout({ session, exit }) {
             />
           ) : (
             <ScanActivityPage data={data} />
-          )}
-          {scans && data && (
-            <p className="stamp">
-              Updated{" "}
-              {new Date(data.as_of).toLocaleString("en-GB", {
-                timeZone: "UTC",
-              })}{" "}
-              UTC
-            </p>
           )}
         </section>
       </section>

@@ -317,6 +317,9 @@ test("catalog status and search reset pagination after a refresh", async ({ page
   await page.getByLabel("Catalog status").selectOption("inactive");
   await page.getByLabel("Search catalog").fill("powder");
   await expect(button(page, "Inactive")).toBeDisabled();
+  await page.getByText("View information").click();
+  await expect(page.getByText("Aliases · powder")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("footer")).toContainText("1–1 of 1");
   await button(page, "Clear filters").click();
   await button(page, "Next").click();

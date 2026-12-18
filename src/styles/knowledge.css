@@ -178,3 +178,18 @@ aside nav button {
 .kbHistory [role="status"] {
   margin-top: 16px;
 }
+
+.catalogInfo {
+  margin-top: 5px;
+}
+.catalogInfo summary {
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+.catalogInfo p {
+  max-width: min(320px, 68vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}

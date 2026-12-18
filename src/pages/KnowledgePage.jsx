@@ -17,6 +17,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
   const [query, search] = useState("");
   const [filter, select] = useState("");
   const [status, setStatus] = useState("");
+  const [concern, setConcern] = useState("");
   const [page, go] = useState(0);
   const [trail, history] = useState([]);
   const [edit, open] = useState(null);
@@ -63,6 +64,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
         additives ? r.kind === "additive" : r.kind !== "additive",
       );
   const rows = list.filter((r) => {
+    if (concern && String(r.concern) !== concern) return false;
     if (status && r.is_active !== (status === "active")) return false;
     if (filter && (additives ? String(r.category) : r.kind) !== filter)
       return false;
@@ -71,6 +73,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
       r.code,
       r.slug,
       r.e_number,
+      additives ? category(r.category) : "",
       ...(r.aliases || []),
       ...(r.links || []).map((l) => group(l.group)),
     ].some((x) => x?.toLowerCase().includes(term));
@@ -169,13 +172,29 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
-          {(query || filter || status) && (
+          {additives && (
+            <select
+              aria-label="Concern level"
+              value={concern}
+              onChange={(e) => {
+                setConcern(e.target.value);
+                go(0);
+              }}
+            >
+              <option value="">All concern levels</option>
+              {[1, 2, 3].map((n) => (
+                <option key={n} value={n}>Level {n}</option>
+              ))}
+            </select>
+          )}
+          {(query || filter || status || concern) && (
             <button
               className="outline"
               onClick={() => {
                 search("");
                 select("");
                 setStatus("");
+                setConcern("");
                 go(0);
               }}
             >
@@ -194,7 +213,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
           </button>
         </div>
         <div className="scroll">
-          <table>
+          <table aria-label={label + " catalog"}>
             <thead>
               <tr>
                 {(groups
@@ -219,6 +238,27 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
                   <td>
                     <b>{r.name}</b>
                     <p>{r.slug || r.icon}</p>
+                    <details className="catalogInfo">
+                      <summary>View information</summary>
+                      <p>{r.explanation || r.description || "No description available."}</p>
+                      {groups ? (
+                        <p>
+                          Linked ingredients · {data.ingredients
+                            .filter((i) => i.links.some((l) => l.group === r.group_id))
+                            .map((i) => i.name).join(", ") || "None"}
+                        </p>
+                      ) : (
+                        <>
+                          <p>Aliases · {r.aliases.join(", ") || "None"}</p>
+                          {r.links.map((link) => (
+                            <p key={link.group}>
+                              <b>{group(link.group)}</b> · {link.certainty} · {link.source}
+                              {link.note && " · " + link.note}
+                            </p>
+                          ))}
+                        </>
+                      )}
+                    </details>
                   </td>
                   {groups ? (
                     <>
@@ -239,8 +279,8 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
                           {r.e_number || "—"}
                         </span>
                       </td>
-                      <td>{category(r.category)}</td>
-                      <td>{r.concern} / 3</td>
+                      <td>{category(r.category) || "Unavailable"}</td>
+                      <td>{r.concern == null ? "Unavailable" : r.concern + " / 3"}</td>
                     </>
                   ) : (
                     <>

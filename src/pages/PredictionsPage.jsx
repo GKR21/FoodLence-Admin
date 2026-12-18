@@ -1,10 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { ScanLine, CircleHelp, TriangleAlert, Cpu } from "lucide-react";
 import MetricCards from "../components/MetricCards";
 import { percent, ratio } from "../utils/format";
 
-export default function PredictionsPage({ data, filter, change }) {
-  const [query, search] = useState("");
+export default function PredictionsPage({ data, filter, change, query, search }) {
   const term = query.trim().toLowerCase();
   const rows = data.items.filter((row) =>
     [row.phrase, row.slug, row.method, row.version].some((value) =>
@@ -95,9 +94,17 @@ export default function PredictionsPage({ data, filter, change }) {
           value={query}
           onChange={(event) => search(event.target.value)}
         />
+        <div className="recentFilters row">
+          <p role="status">{rows.length} of {data.items.length} mentions on page {filter.page}</p>
+          {query && (
+            <button className="detailsButton" onClick={() => search("")}>
+              Clear search
+            </button>
+          )}
+        </div>
         {rows.length ? (
           <div className="scroll">
-            <table>
+            <table aria-label="Flagged mentions">
               <thead>
                 <tr>
                   {[
@@ -109,7 +116,7 @@ export default function PredictionsPage({ data, filter, change }) {
                     "Score",
                     "Version",
                   ].map((h) => (
-                    <th key={h}>{h}</th>
+                    <th scope="col" key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -156,11 +163,11 @@ export default function PredictionsPage({ data, filter, change }) {
             Previous
           </button>
           <span>
-            Page {filter.page} · {total} flagged mentions in selection
+            Page {filter.page} of {Math.max(filter.page, Math.ceil(total / 20))} · {total} flagged mentions before search
           </span>
           <button
             className="outline"
-            disabled={filter.page * 20 >= total}
+            disabled={filter.page >= 100000 || filter.page * 20 >= total}
             onClick={() => change({ page: filter.page + 1 })}
           >
             Next

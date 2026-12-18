@@ -10,6 +10,7 @@ export default function useDashboard(session, exit) {
   const [tab, select] = useState("overview");
   const [days, range] = useState(7);
   const [filter, search] = useState({ page: 1, query: "" });
+  const [mentionQuery, setMentionQuery] = useState("");
   const [monitor, setMonitor] = useState({
     version: "*",
     kind: "all",
@@ -77,6 +78,8 @@ export default function useDashboard(session, exit) {
     revision,
     monitor,
     changeMonitor,
+    mentionQuery,
+    setMentionQuery,
     feedback,
     changeFeedback,
     tab,

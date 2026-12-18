@@ -27,6 +27,8 @@ export default function DashboardLayout({ session, exit }) {
     revision,
     monitor,
     changeMonitor,
+    mentionQuery,
+    setMentionQuery,
     feedback,
     changeFeedback,
     tab,
@@ -305,6 +307,8 @@ export default function DashboardLayout({ session, exit }) {
               data={data}
               filter={monitor}
               change={changeMonitor}
+              query={mentionQuery}
+              search={setMentionQuery}
             />
           ) : tab === "overview" ? (
             <OverviewPage data={data} open={open} />

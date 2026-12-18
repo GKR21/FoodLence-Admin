@@ -15,6 +15,10 @@ function ReportSummary({ item }) {
           Scanned: utc(item.scanned_at),
           "Detected text": item.detected_text,
           "Automated match": item.prediction || "Unmatched",
+          "Match slug": item.slug || "Unavailable",
+          "Mention ID": item.scan_ingredient_id || "Unavailable",
+          Precautionary: item.is_precautionary == null
+            ? "Unavailable" : item.is_precautionary ? "Yes" : "No",
           "Model version": item.ml_model_version || "Unrecorded",
           Confidence: "Unavailable",
         }).map(([label, value]) => (
@@ -25,6 +29,7 @@ function ReportSummary({ item }) {
         ))}
       </dl>
       <h3>User report</h3>
+      <p>Submitted by the user. Verify the claim against the catalog.</p>
       <p className="reportText">{item.report}</p>
       {item.status !== "pending" && (
         <>
@@ -32,6 +37,9 @@ function ReportSummary({ item }) {
           <b>
             {item.status} · {utc(item.reviewed_at)}
           </b>
+          {item.status === "accepted" && (
+            <p>The queue does not return the corrected ingredient.</p>
+          )}
           <p className="reportText">
             {item.review_reason || "No reason available"}
           </p>
@@ -97,7 +105,7 @@ export default function FeedbackPage({
                     "Report",
                     "Detected text",
                     "Automated match",
-                    "User report",
+                    "Scan",
                     "Status",
                     "Action",
                   ].map((x) => (
@@ -111,7 +119,7 @@ export default function FeedbackPage({
                 {data.items.map((x) => (
                   <tr key={x.feedback_id}>
                     <td>
-                      <b>#{x.feedback_id.slice(0, 8)}</b>
+                      <b id={"report-" + x.feedback_id}>#{x.feedback_id.slice(0, 8)}</b>
                       <p>{utc(x.created_at)}</p>
                     </td>
                     <td className="fragment" data-label="Detected text">
@@ -122,10 +130,9 @@ export default function FeedbackPage({
                       {x.prediction || "Unmatched"}
                       <p>{x.ml_model_version || "Unrecorded model"}</p>
                     </td>
-                    <td className="fragment" data-label="User report">
-                      {x.report.length > 110
-                        ? x.report.slice(0, 110) + "…"
-                        : x.report}
+                    <td className="fragment" data-label="Scan">
+                      #{x.scan_id.slice(0, 8)}
+                      <p>{utc(x.scanned_at)}</p>
                     </td>
                     <td>
                       <span className={"badge " + x.status}>{x.status}</span>
@@ -133,6 +140,7 @@ export default function FeedbackPage({
                     <td>
                       <button
                         className="detailsButton"
+                        aria-describedby={"report-" + x.feedback_id}
                         onClick={() => select(x)}
                       >
                         {x.status === "pending" ? "Review" : "Details"}

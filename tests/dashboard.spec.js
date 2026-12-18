@@ -183,6 +183,8 @@ test("queue errors can be retried without leaking server messages", async ({
   await button(page, "Retry").click();
   await expect(button(page, "Review")).toBeVisible();
   await expect(page.getByRole("table")).not.toContainText(report.reporter);
+  await expect(page.getByRole("table")).not.toContainText(report.report);
+  await expect(page.getByRole("table")).toContainText(report.scan_id.slice(0, 8));
 });
 
 test("server pagination and status filtering reset the queue to page one", async ({

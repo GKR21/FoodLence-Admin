@@ -1,5 +1,6 @@
 import React from "react";
 import { ScanLine, CircleHelp, TriangleAlert, Cpu } from "lucide-react";
+import { flaggedCount } from "../api/admin";
 import MetricCards from "../components/MetricCards";
 import { percent, ratio } from "../utils/format";
 
@@ -10,8 +11,7 @@ export default function PredictionsPage({ data, filter, change, query, search })
       value?.toLowerCase().includes(term),
     ),
   );
-  const total =
-    filter.kind === "all" ? data.low + data.unmatched : data[filter.kind];
+  const total = flaggedCount(data, filter.kind);
   const versions = [
     ...new Set([
       ...data.versions,
@@ -59,7 +59,9 @@ export default function PredictionsPage({ data, filter, change, query, search })
             "Unmatched",
             data.unmatched,
             CircleHelp,
-            ratio(data.unmatched, data.mentions) + " of mentions",
+            data.mentions
+              ? ratio(data.unmatched, data.mentions) + " of mentions"
+              : "No stored mentions",
           ],
           [
             "Low score",
@@ -95,7 +97,9 @@ export default function PredictionsPage({ data, filter, change, query, search })
           onChange={(event) => search(event.target.value)}
         />
         <div className="recentFilters row">
-          <p role="status">{rows.length} of {data.items.length} mentions on page {filter.page}</p>
+          <p role="status">
+            {rows.length} of {data.items.length} on this page · {total} flagged in selection
+          </p>
           {query && (
             <button className="detailsButton" onClick={() => search("")}>
               Clear search
@@ -151,7 +155,9 @@ export default function PredictionsPage({ data, filter, change, query, search })
           <p className="note">
             {!data.scans
               ? "No completed scans for this selection."
-              : "No matching mentions on this page."}
+              : !total
+                ? "No flagged mentions for this selection."
+                : "No matching mentions on this page."}
           </p>
         )}
         <footer className="row">
@@ -163,7 +169,7 @@ export default function PredictionsPage({ data, filter, change, query, search })
             Previous
           </button>
           <span>
-            Page {filter.page} of {Math.max(filter.page, Math.ceil(total / 20))} · {total} flagged mentions before search
+            Page {filter.page} of {Math.max(1, Math.ceil(total / 20))}
           </span>
           <button
             className="outline"

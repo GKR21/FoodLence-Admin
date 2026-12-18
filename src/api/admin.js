@@ -58,6 +58,10 @@ export async function changeAccount(tokens, id, body) {
     throw new Error("Unconfirmed account change");
   return result;
 }
+export function flaggedCount(data, kind) {
+  return kind === "all" ? data.low + data.unmatched : data[kind];
+}
+
 export function getPredictions(tokens, days, filter, signal) {
   const params = new URLSearchParams({
     days,

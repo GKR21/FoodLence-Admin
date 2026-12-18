@@ -623,3 +623,57 @@ test("keyboard users can bypass navigation and return from the profile panel", a
   await expect(account).toBeFocused();
   await expect(account).toHaveAttribute("aria-expanded", "false");
 });
+
+test("mention search survives paging and a shrinking result set", async ({ page }) => {
+  let shrink = false;
+  const requests = [];
+  await page.route("**/admin/predictions?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const n = Number(params.get("page"));
+    requests.push(n);
+    const mention = {
+      phrase: n === 1 ? "salt" : "sugar", time: now, flag: "low",
+      method: "model", score: 0, version: "test",
+    };
+    return json(route, {
+      as_of: now, versions: ["test"], low: shrink ? 1 : 21, unmatched: 0,
+      scans: 2, mentions: 21, flagged_scans: 1, threshold: 0.9, model_matches: 21,
+      items: shrink && n === 2 ? [] : [mention],
+    });
+  });
+  await login(page);
+  await button(page, "Prediction monitor").click();
+  const search = page.getByLabel("Search mentions on this page");
+  await search.fill("sugar");
+  await expect(page.getByText("No matching mentions on this page.")).toBeVisible();
+  await button(page, "Next").click();
+  await expect(page.getByRole("table")).toContainText("sugar");
+  await expect(page.getByRole("table")).toContainText("0.00%");
+  shrink = true;
+  await button(page, "Refresh").click();
+  await expect(page.locator("footer")).toContainText("Page 1 of 1");
+  await expect(search).toHaveValue("sugar");
+  await button(page, "Clear search").click();
+  await expect(page.getByRole("table")).toContainText("salt");
+  expect(requests).toEqual([1, 2, 2, 1]);
+});
+
+test("a queue that shrinks under another reviewer returns to the last page", async ({ page }) => {
+  let changed = false;
+  await page.route("**/admin/feedback?*", (route) => {
+    const n = Number(new URL(route.request().url()).searchParams.get("page"));
+    return json(route, {
+      ...queue, page: n, has_more: n === 1 && !changed,
+      counts: { ...queue.counts, pending: changed ? 1 : 21 },
+      items: changed && n === 2 ? [] : [report],
+    });
+  });
+  await login(page);
+  await button(page, "User feedback").click();
+  await button(page, "Next").click();
+  await expect(page.locator("footer")).toContainText("Page 2");
+  changed = true;
+  await button(page, "Refresh").click();
+  await expect(page.locator("footer")).toContainText("Page 1");
+  await expect(button(page, "Review")).toBeVisible();
+});

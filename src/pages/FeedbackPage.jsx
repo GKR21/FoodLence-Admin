@@ -163,7 +163,7 @@ export default function FeedbackPage({
           Page {filter.page}
           <button
             className="outline"
-            disabled={!data.has_more}
+            disabled={!data.has_more || filter.page >= 100000}
             onClick={() => change({ page: filter.page + 1 })}
           >
             Next

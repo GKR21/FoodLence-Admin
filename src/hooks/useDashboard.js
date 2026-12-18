@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import {
   getOverview,
   searchUsers,
+  flaggedCount,
   getPredictions,
   getFeedback,
 } from "../api/admin";
@@ -41,7 +42,27 @@ export default function useDashboard(session, exit) {
             : getOverview(tokens, days, controller.signal);
     request
       .then((value) => {
-        if (!controller.signal.aborted) update(value);
+        if (controller.signal.aborted) return;
+        // Counts can shrink between pages as decisions arrive or the UTC window moves.
+        if (tab === "predictions" && monitor.page > 1 && !value.items.length) {
+          const total = flaggedCount(value, monitor.kind);
+          const last = Math.max(1, Math.ceil(total / 20));
+          if (last < monitor.page) {
+            setMonitor({ ...monitor, page: last });
+            return;
+          }
+        }
+        if (tab === "feedback" && feedback.page > 1 && !value.items.length) {
+          const total = feedback.status === "all"
+            ? Object.values(value.counts).reduce((sum, n) => sum + n, 0)
+            : value.counts[feedback.status];
+          const last = Math.max(1, Math.ceil(total / 20));
+          if (last < feedback.page) {
+            setFeedback({ ...feedback, page: last });
+            return;
+          }
+        }
+        update(value);
       })
       .catch((e) => {
         if (controller.signal.aborted) return;

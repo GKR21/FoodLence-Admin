@@ -227,10 +227,16 @@ test("acceptance requires an active catalog record and a trimmed reason", async 
   await expect(page.getByRole("option", { name: /Milk/ })).toHaveCount(1);
   await expect(page.getByRole("option", { name: /Retired/ })).toHaveCount(0);
   await page.getByLabel("Review reason").fill("     ");
-  await expect(button(page, "Save review")).toBeDisabled();
+  await expect(button(page, "Check decision")).toBeDisabled();
   await page.getByLabel("Review reason").fill("  Confirmed in test catalog  ");
-  await expect(button(page, "Save review")).toBeDisabled();
+  await expect(button(page, "Check decision")).toBeDisabled();
   await page.getByLabel("Canonical ingredient").selectOption("catalog-id");
+  await button(page, "Check decision").click();
+  await expect(page.locator(".confirm")).toContainText("Milk · milk");
+  await button(page, "Back").click();
+  await expect(page.getByLabel("Canonical ingredient")).toHaveValue("catalog-id");
+  expect(decisions).toHaveLength(0);
+  await button(page, "Check decision").click();
   await button(page, "Save review").click();
   await expect(page.getByText(/was accepted/)).toBeVisible();
   expect(decisions).toEqual([
@@ -256,6 +262,7 @@ test("a conflicting rejection refreshes the queue without resubmitting", async (
   );
   await button(page, "Reject report").click();
   await page.getByLabel("Review reason").fill("Duplicate report");
+  await button(page, "Check decision").click();
   await button(page, "Save review").click();
   await expect(page.getByRole("alert")).toContainText(
     "report or ingredient changed",
@@ -370,14 +377,14 @@ test("review lookup clears a previous correction when the search changes", async
   await search.fill("GELLING");
   await choice.selectOption("test-pectin");
   await page.getByLabel("Review reason").fill("Label verified in the catalog");
-  await expect(button(page, "Save review")).toBeEnabled();
+  await expect(button(page, "Check decision")).toBeEnabled();
   await search.fill("unknown");
   await expect(choice).toBeDisabled();
-  await expect(button(page, "Save review")).toBeDisabled();
+  await expect(button(page, "Check decision")).toBeDisabled();
   await search.fill("e440");
   await expect(choice).toBeEnabled();
   await expect(choice).toHaveValue("");
-  await expect(button(page, "Save review")).toBeDisabled();
+  await expect(button(page, "Check decision")).toBeDisabled();
 });
 
 test("model filters keep missing examples separate from measured F1", async ({ page }) => {

@@ -11,6 +11,9 @@ export default function ReviewDialog({
   children,
 }) {
   const dialog = useRef(null);
+  const [confirm, setConfirm] = useState(false);
+  const summary = useRef(null);
+  const action = useRef(null);
   const [decision, decide] = useState("");
   const [reason, setReason] = useState("");
   const [query, search] = useState("");
@@ -44,6 +47,11 @@ export default function ReviewDialog({
     return () => ctl.abort();
   }, [accept, tokens, retry, exit]);
 
+  useEffect(() => {
+    if (confirm) summary.current?.focus();
+    else if (decision) action.current?.focus();
+  }, [confirm]);
+
   const term = query.trim().toLowerCase();
   const matches = (catalog ?? []).filter((item) =>
     [item.name, item.slug, item.e_number, ...(item.aliases ?? [])].some((text) =>
@@ -55,8 +63,12 @@ export default function ReviewDialog({
   async function submit(e) {
     e.preventDefault();
     if (!valid || busy || item.status !== "pending") return;
-    lock(true);
     fail("");
+    if (!confirm) {
+      setConfirm(true);
+      return;
+    }
+    lock(true);
     try {
       const result = await reviewFeedback(tokens, item.feedback_id, {
         accepted: accept,
@@ -115,7 +127,7 @@ export default function ReviewDialog({
       {children}
       {item.status === "pending" && (
         <form onSubmit={submit}>
-          <fieldset disabled={busy}>
+          <fieldset hidden={confirm} disabled={confirm || busy}>
             <legend>Decision</legend>
             <div className="row">
               {["accepted", "rejected"].map((value) => (
@@ -201,18 +213,30 @@ export default function ReviewDialog({
               />
             </label>
           </fieldset>
+          {confirm && (
+            <section className="confirm" aria-labelledby="confirmReview">
+              <h3 id="confirmReview" tabIndex={-1} ref={summary}>
+                {accept ? "Accept correction" : "Reject report"} for #{item.feedback_id.slice(0, 8)}?
+              </h3>
+              {accept && (
+                <p>Catalog correction <b>{selected.name} · {selected.slug}</b></p>
+              )}
+              <p className="reportText">{reason.trim()}</p>
+              <p>The decision is final. The original scan will stay unchanged.</p>
+            </section>
+          )}
           {error && <p role="alert">{error}</p>}
           <div className="row">
             <button
               type="button"
               className="outline"
-              onClick={close}
+              onClick={() => confirm ? setConfirm(false) : close()}
               disabled={busy}
             >
-              Cancel
+              {confirm ? "Back" : "Cancel"}
             </button>
-            <button className="primary" disabled={busy || !valid}>
-              {busy ? "Saving…" : "Save review"}
+            <button ref={action} className="primary" disabled={busy || !valid}>
+              {busy ? "Saving…" : confirm ? "Save review" : "Check decision"}
             </button>
           </div>
         </form>

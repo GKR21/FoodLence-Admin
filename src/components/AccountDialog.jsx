@@ -25,7 +25,12 @@ export default function AccountDialog({ account, tokens, close, saved, exit }) {
   useEffect(() => {
     const controller = new AbortController();
     getAccount(tokens, account.user_id, controller.signal)
-      .then(set)
+      .then((value) => {
+        if (controller.signal.aborted) return;
+        if (value?.user_id !== account.user_id || !Array.isArray(value.history))
+          throw new Error("Invalid account details");
+        set(value);
+      })
       .catch((e) => {
         if (controller.signal.aborted) return;
         if (e.status === 401 || e.status === 403)
@@ -37,14 +42,14 @@ export default function AccountDialog({ account, tokens, close, saved, exit }) {
         );
       });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, account.user_id, tokens, exit]);
   async function submit(e) {
     e.preventDefault();
+    if (busy || !details?.manageable || reason.trim().length < 5) return;
     if (!confirm) {
       ask(true);
       return;
     }
-    if (busy) return;
     lock(true);
     try {
       const updated = await changeAccount(tokens, account.user_id, {
@@ -90,7 +95,7 @@ export default function AccountDialog({ account, tokens, close, saved, exit }) {
           <X />
         </button>
       </div>
-      <h2 id="member">{account.display_name}</h2>
+      <h2 id="member">{details?.display_name ?? account.display_name}</h2>
       <p>{account.email}</p>
       <p className="identifier">{account.user_id}</p>
       {error ? (
@@ -112,6 +117,7 @@ export default function AccountDialog({ account, tokens, close, saved, exit }) {
         <>
           <dl>
             {Object.entries({
+              Role: account.is_admin ? "Administrator" : "User",
               Status: details.is_active ? "Active" : "Inactive",
               Joined: timestamp(details.created_at),
               "Completed scans": details.scans,
@@ -134,7 +140,7 @@ export default function AccountDialog({ account, tokens, close, saved, exit }) {
               {confirm ? (
                 <div className="confirm">
                   <b>
-                    {action} {account.display_name}?
+                    {action} {details.display_name}?
                   </b>
                   <p>{reason}</p>
                 </div>

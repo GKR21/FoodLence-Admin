@@ -495,3 +495,54 @@ test("a persisted decision opens read-only and renders submitted text literally"
   await expect(dialog).toContainText("Verified");
   await expect(dialog.locator("img, form")).toHaveCount(0);
 });
+
+test("account search stays in POST and stale changes require a fresh confirmation", async ({ page }) => {
+  const account = {
+    user_id: "member-1", display_name: "Example", is_active: true, is_admin: false,
+    created_at: now, email: "e***@example.test", scans: 2,
+  };
+  const searches = [];
+  await page.route("**/admin/users/search", (route) => {
+    expect(route.request().method()).toBe("POST");
+    searches.push(route.request().postDataJSON());
+    return json(route, { items: [account], has_more: false });
+  });
+  let version = 2;
+  await page.route("**/admin/users/member-1", (route) =>
+    json(route, { ...account, version, manageable: true, history: [] }),
+  );
+  await page.route("**/admin/users/member-1/status", (route) => {
+    const body = route.request().postDataJSON();
+    expect(body).toEqual({ active: false, reason: "Policy review", confirmed: true, version });
+    if (version === 2) {
+      version++;
+      return json(route, {}, 409);
+    }
+    account.is_active = false;
+    return json(route, account);
+  });
+  await login(page);
+  await button(page, "Users").click();
+  await expect(button(page, "View details")).toBeVisible();
+  const input = page.getByLabel("Name or email");
+  await input.fill("example@example.test");
+  await button(page, "Search").click();
+  await expect(page.getByRole("status")).toContainText("Filtered accounts");
+  expect(searches.at(-1)).toEqual({ query: "example@example.test", page: 1 });
+  await button(page, "Clear").click();
+  await expect(input).toHaveValue("");
+  await button(page, "View details").click();
+  expect(searches.at(-1)).toEqual({ query: "", page: 1 });
+  for (const attempt of [1, 2]) {
+    await page.getByLabel("Reason for change").fill("Policy review");
+    await button(page, "Review change").click();
+    await button(page, "Confirm suspend").click();
+    if (attempt === 1) {
+      await expect(page.getByRole("alert")).toContainText("has changed");
+      await button(page, "Reload account").click();
+      await expect(page.getByLabel("Reason for change")).toHaveValue("");
+    }
+  }
+  await expect(page.getByText("Account suspended.")).toBeVisible();
+  await expect(page.getByRole("table")).toContainText("Inactive");
+});

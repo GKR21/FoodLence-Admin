@@ -677,3 +677,43 @@ test("a queue that shrinks under another reviewer returns to the last page", asy
   await expect(page.locator("footer")).toContainText("Page 1");
   await expect(button(page, "Review")).toBeVisible();
 });
+
+test("returning to an expired review closes the dialog and ends the session once", async ({ page }) => {
+  let logouts = 0;
+  await page.route("**/auth/logout", (route) => {
+    logouts++;
+    return route.fulfill({ status: 204 });
+  });
+  await page.clock.install({ time: new Date(now) });
+  await review(page);
+  await page.clock.setFixedTime(new Date(Date.parse(now) + 7200000));
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("pageshow"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.getByRole("alert")).toHaveText("Session expired. Sign in again.");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect.poll(() => logouts).toBe(1);
+});
+
+test("a delayed sign-out failure cannot replace a newer administrator session", async ({ page }) => {
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  await page.route("**/auth/logout", async (route) => {
+    await pending;
+    await json(route, {}, 500);
+  });
+  await login(page);
+  await button(page, "Sign out").click();
+  await page.getByLabel("Email address").fill("reviewer@example.test");
+  await page.locator("#password").fill("test-input");
+  await button(page, "Sign in").click();
+  await expect(page.getByRole("navigation")).toBeVisible();
+  const completed = page.waitForResponse("**/auth/logout");
+  release();
+  await completed;
+  await button(page, "User feedback").click();
+  await expect(button(page, "Review")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

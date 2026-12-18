@@ -1,12 +1,15 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import DashboardLayout from "./layout/DashboardLayout";
 import LoginPage from "./pages/LoginPage";
 import { logout } from "./api/admin";
 
 export default function App() {
   const [{ session, message }, setAuth] = useState({ session: null, message: "" });
+  const ended = useRef(new WeakSet());
   const exit = useCallback(
     (reason) => {
+      if (!session || ended.current.has(session)) return;
+      ended.current.add(session);
       const signedOut = { session: null, message: reason };
       setAuth((current) => (current.session === session ? signedOut : current));
       logout(session.tokens).catch(() => {

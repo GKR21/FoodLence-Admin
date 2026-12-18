@@ -23,11 +23,25 @@ export default function useDashboard(session, exit) {
   const [revision, refresh] = useState(0);
   const tokens = session.tokens;
   useEffect(() => {
-    const timer = setTimeout(
-      () => exit("Session expired. Sign in again."),
-      Math.max(0, session.expiresAt - Date.now()),
-    );
-    return () => clearTimeout(timer);
+    let timer;
+    function checkExpiry() {
+      clearTimeout(timer);
+      const remaining = session.expiresAt - Date.now();
+      if (remaining <= 0) {
+        exit("Session expired. Sign in again.");
+        return;
+      }
+      timer = setTimeout(checkExpiry, Math.min(remaining, 2147483647));
+    }
+    // Suspended tabs can wake after their timer was due.
+    checkExpiry();
+    document.addEventListener("visibilitychange", checkExpiry);
+    window.addEventListener("pageshow", checkExpiry);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", checkExpiry);
+      window.removeEventListener("pageshow", checkExpiry);
+    };
   }, [session.expiresAt, exit]);
   useEffect(() => {
     if (!revision || pages[tab].kb || tab === "quality") return;

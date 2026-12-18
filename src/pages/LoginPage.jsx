@@ -24,7 +24,8 @@ export default function LoginPage({ onLogin, message }) {
       session = await login(fields);
       const expiresAt = started + session.tokens.expires_in * 1000;
       const overview = await getOverview(session.tokens);
-      if (Date.now() >= expiresAt) throw new Error("Expired session");
+      if (Date.now() >= expiresAt)
+        throw Object.assign(new Error("Expired session"), { status: 401 });
       onLogin({ ...session, overview, expiresAt });
     } catch (e) {
       if (session) logout(session.tokens).catch(() => {});
@@ -34,7 +35,7 @@ export default function LoginPage({ onLogin, message }) {
           : e.status === 403
             ? "Administrator access required."
             : e.status === 401
-              ? "Check your email and password."
+              ? session ? "Session expired. Sign in again." : "Check your email and password."
               : e.status === 429
                 ? "Too many attempts. Try again shortly."
                 : "Unable to sign in. Check your connection or API.",

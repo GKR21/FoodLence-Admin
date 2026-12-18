@@ -19,6 +19,7 @@ export default function ReviewDialog({
   const [query, search] = useState("");
   const [ingredient, choose] = useState("");
   const [catalog, setCatalog] = useState(null);
+  const [catalogError, setCatalogError] = useState(false);
   const [retry, retryCatalog] = useState(0);
   const [error, fail] = useState("");
   const [busy, lock] = useState(false);
@@ -32,6 +33,7 @@ export default function ReviewDialog({
 
   useEffect(() => {
     if (!accept) return;
+    setCatalogError(false);
     const ctl = new AbortController();
     getCatalog(tokens, ctl.signal)
       .then(({ ingredients }) => {
@@ -42,7 +44,7 @@ export default function ReviewDialog({
         if (ctl.signal.aborted) return;
         if ([401, 403].includes(e.status))
           return exit("Access expired or revoked.");
-        setCatalog([]);
+        setCatalogError(true);
       });
     return () => ctl.abort();
   }, [accept, tokens, retry, exit]);
@@ -87,17 +89,23 @@ export default function ReviewDialog({
         return exit("Access expired or revoked.");
       if ([404, 409].includes(e.status)) {
         saved(
-          "The report or ingredient changed. The queue has been refreshed. Check the latest decision before continuing.",
+          "The report or ingredient changed. Refreshing the queue. Check the latest decision before continuing.",
           true,
         );
         return;
       }
-      fail(
-        e.status === 422
-          ? "Check the selected ingredient and enter a reason of 5–1,000 characters."
-          : "Could not confirm this decision. Refresh the queue to check its status.",
+      if (e.status === 422) {
+        setConfirm(false);
+        fail("Check the selected ingredient and enter a reason of 5–1,000 characters.");
+        lock(false);
+        return;
+      }
+      // The server may have committed the decision before the connection failed.
+      saved(
+        "Could not confirm the decision for #" + item.feedback_id.slice(0, 8) +
+          ". Check All reports for the latest status before trying again.",
+        true,
       );
-      lock(false);
     }
   }
 
@@ -150,11 +158,11 @@ export default function ReviewDialog({
               ))}
             </div>
             {accept &&
-              (catalog === null ? (
-                <p role="status">Loading catalog…</p>
-              ) : !catalog.length ? (
+              (catalogError || catalog?.length === 0 ? (
                 <div role="alert">
-                  No active ingredients available.
+                  {catalogError
+                    ? "Could not load the catalog. Check your connection and retry."
+                    : "No active ingredients available."}
                   <button
                     type="button"
                     className="outline"
@@ -166,6 +174,8 @@ export default function ReviewDialog({
                     Retry catalog
                   </button>
                 </div>
+              ) : catalog === null ? (
+                <p role="status">Loading catalog…</p>
               ) : (
                 <>
                   <label>

@@ -438,3 +438,60 @@ test("a mobile account cannot enter the console even after a malformed login suc
   await expect(page.getByRole("alert")).toHaveText("Administrator access required.");
   expect(overview).toBe(false);
 });
+
+test("an ambiguous save reloads the queue once without claiming success", async ({ page }) => {
+  let attempts = 0;
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  await page.route("**/feedback/*/review", async (route) => {
+    attempts += 1;
+    await pending;
+    await json(route, { feedback_id: "another-report", status: "rejected" });
+  });
+  await review(page);
+  await button(page, "Reject report").click();
+  await page.getByLabel("Review reason").fill("Duplicate report");
+  await button(page, "Check decision").click();
+  await button(page, "Save review").click();
+  await expect(button(page, "Saving…")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  release();
+  await expect(page.getByRole("alert")).toContainText("Could not confirm");
+  await expect(button(page, "Review")).toBeVisible();
+  expect(attempts).toBe(1);
+});
+
+test("catalog retry and validation keep the draft for correction", async ({ page }) => {
+  await page.route("**/admin/kb", (route) => route.abort(), { times: 1 });
+  await page.route("**/feedback/*/review", (route) => json(route, {}, 422));
+  await review(page);
+  await button(page, "Accept correction").click();
+  await expect(page.getByRole("alert")).toContainText("Could not load");
+  await button(page, "Retry catalog").click();
+  await page.getByLabel("Canonical ingredient").selectOption("catalog-id");
+  await page.getByLabel("Review reason").fill("Verified the label");
+  await button(page, "Check decision").click();
+  await button(page, "Save review").click();
+  await expect(page.getByRole("alert")).toContainText("Check the selected ingredient");
+  await expect(page.getByLabel("Review reason")).toHaveValue("Verified the label");
+});
+
+test("a persisted decision opens read-only and renders submitted text literally", async ({ page }) => {
+  const text = "<img src=x onerror=alert(1)>";
+  await page.route("**/admin/feedback?*", (route) =>
+    json(route, {
+      ...queue,
+      items: [{ ...report, status: "accepted", reviewed_at: now, review_reason: "Verified", report: text }],
+      counts: { pending: 0, accepted: 1, rejected: 0 },
+    }),
+  );
+  await login(page);
+  await button(page, "User feedback").click();
+  await page.getByRole("button", { name: /Accepted/ }).click();
+  await button(page, "Details").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(text);
+  await expect(dialog).toContainText("Verified");
+  await expect(dialog.locator("img, form")).toHaveCount(0);
+});

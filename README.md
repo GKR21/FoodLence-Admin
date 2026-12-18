@@ -2,6 +2,8 @@
 
 The staff dashboard shows registered accounts, completed scans, stored predictions, user reports, the knowledge base and saved model evaluations. Mobile scans complete independently of staff review.
 
+The [verification notes](docs/admin-verification.md) cover the real API checks, a PostgreSQL driver issue affecting rejections, and remaining release checks.
+
 The [desktop overview](docs/screenshots/overview.png), [review dialog](docs/screenshots/review.png), [phone queue](docs/screenshots/mobile-feedback.png) and [tablet overview](docs/screenshots/tablet.png) show synthetic data from a disposable local database.
 
 ## Run locally
@@ -19,8 +21,16 @@ Session tokens stay in memory. Reloading the browser, signing out or reaching to
 | --- | --- |
 | Find an inactive record | In Ingredients, Allergens or Additives, choose **Inactive** and enter a search term. **Clear filters** returns to the first page of the full catalog. |
 | Trace a catalog change | In Change history, search by record, author or event number, then select **Created**, **Updated** or **Removed**. Search applies to the current page. **Older** and **Newer** keep the filters, including when the current page has no matches. |
-| Review a correction | Choose **Accept correction** and search active ingredients by name, alias, slug or E-number. Select the catalog record and enter the review reason. Editing the search clears your selection, so check it again before saving. |
+| Review a correction | Choose **Accept correction** and search active ingredients by name, alias, slug or E-number. Select the catalog record and enter a reason. Choose **Check decision**, verify the correction, then choose **Save review**. **Back** preserves the draft. Editing the search clears the selected ingredient. |
 | Find classes to investigate | In Model quality, choose the saved model version and scroll to Confusion matrix. **F1 below 100%, lowest first** ranks classes with test examples. **No test examples** shows classes with unavailable scores. You can combine either filter with a class number or ingredient name. |
+
+The report list shows scan references. Open a report to read the submission. If a save cannot be confirmed, check **All reports** for the latest decision before trying again. After a conflict, check the refreshed queue and re-open the report if it is still pending.
+
+In **Scan activity**, combine a result with **Low confidence only** on the latest ten scans. Use **Hide days without scans** in the separate daily breakdown. In **Prediction monitor**, the search text persists across pages and filters the currently loaded mentions. The selected period and recorded model determine the totals.
+
+In **Model quality**, use **Compare F1 with** to see percentage point changes for matching classes with the same nonzero support and test split. Choose **Changed F1** to isolate differences. Changing the selected release resets the comparison.
+
+In the catalog, use **View information** to inspect aliases, descriptions and mapping evidence even on inactive records. Additives also support filtering by concern level. A stale catalog or uncertain save requires a reload before another submission.
 
 If a server sign-out fails, the dashboard clears the local session and displays a warning. Server revocation remains unconfirmed.
 
@@ -39,7 +49,7 @@ For a real integration check, use disposable test data. Submit two reports again
 
 ## Deployment
 
-Use the Vite preset on Vercel. Build with `npm run build` and publish `dist`. The build reads the public API origin from `.env.production`. An override for `VITE_API_ORIGIN` must be an HTTPS origin with no path, credentials or loopback address. Never put secrets in client variables.
+Use the Vite preset on Vercel. Each build restricts browser connections to the configured API origin. Rebuild when that origin changes. The Vercel configuration also blocks framing and disables camera, microphone and location access. Build with `npm run build` and publish `dist`. The build reads the public API origin from `.env.production`. An override for `VITE_API_ORIGIN` must be an HTTPS origin with no path, credentials or loopback address. Never put secrets in client variables.
 
 Deploy the compatible backend first. Add the exact dashboard HTTPS origin to the backend's existing `BACKEND_CORS_ORIGINS` JSON array. Verify sign-in, overview, readiness, feedback loading and sign-out from that origin before release.
 
@@ -52,7 +62,7 @@ Deploy the compatible backend first. Add the exact dashboard HTTPS origin to the
 
 ### Backend follow-up
 
-The integration contract was checked against FoodLence-Backend revision `55927fc`. To support broader investigation, extend the authorized feedback queue with optional submission date, prediction and score filters before pagination. Return the stored score, its method and the reviewed ingredient's ID and name when available. The queue currently returns the original match, report details, review reason and timestamps. Add a paginated, searchable scan-history route with processing mode and recorded model version if staff need more than the latest ten scans. Keep full label text and account details out of those responses. The prediction monitor searches only the current page.
+The integration contract was checked against FoodLence-BackEnd revision `e66b508`. See [backend changes and release checks](docs/admin-verification.md) for the rejection fix, proposed filters, missing review fields and staff scan-history route.
 
 ## Source layout
 

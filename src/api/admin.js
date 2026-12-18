@@ -51,8 +51,11 @@ export function searchUsers(tokens, filter, signal) {
 export function getAccount(tokens, id, signal) {
   return api("admin/users/" + id, tokens, undefined, signal);
 }
-export function changeAccount(tokens, id, body) {
-  return api("admin/users/" + id + "/status", tokens, body);
+export async function changeAccount(tokens, id, body) {
+  const result = await api("admin/users/" + id + "/status", tokens, body);
+  if (result?.user_id !== id || result.is_active !== body.active)
+    throw new Error("Unconfirmed account change");
+  return result;
 }
 export function getPredictions(tokens, days, filter, signal) {
   const params = new URLSearchParams({
@@ -74,8 +77,11 @@ export function getHistory(tokens, before, signal) {
     signal,
   );
 }
-export function saveKnowledge(tokens, body) {
-  return api("admin/kb/changes", tokens, body);
+export async function saveKnowledge(tokens, body) {
+  const result = await api("admin/kb/changes", tokens, body);
+  if (!Number.isSafeInteger(result?.version) || result.version <= body.version)
+    throw new Error("Unconfirmed catalog change");
+  return result;
 }
 export function getFeedback(tokens, status, page, signal) {
   return api(
@@ -85,8 +91,12 @@ export function getFeedback(tokens, status, page, signal) {
     signal,
   );
 }
-export function reviewFeedback(tokens, id, body) {
-  return api("admin/feedback/" + id + "/review", tokens, body);
+export async function reviewFeedback(tokens, id, body) {
+  const result = await api("admin/feedback/" + id + "/review", tokens, body);
+  const expected = body.accepted ? "accepted" : "rejected";
+  if (result?.feedback_id !== id || result.status !== expected)
+    throw new Error("Unconfirmed review");
+  return result;
 }
 
 export async function getReadiness(signal) {

@@ -6,9 +6,11 @@ export default function UsersPage({ data, filter, find, tokens, exit, saved }) {
   return (
     <article>
       <h2>Account directory</h2>
-      {filter.query && <p>Search results for “{filter.query}”</p>}
+      <p role="status">
+        {filter.query ? "Filtered accounts" : "All accounts"} · {data.items.length} on page {filter.page}
+      </p>
       <div className="scroll">
-        <table>
+        <table aria-label="Account directory">
           <thead>
             <tr>
               {[
@@ -19,7 +21,7 @@ export default function UsersPage({ data, filter, find, tokens, exit, saved }) {
                 "Scans",
                 "Details",
               ].map((h) => (
-                <th key={h}>{h}</th>
+                <th scope="col" key={h}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -27,7 +29,7 @@ export default function UsersPage({ data, filter, find, tokens, exit, saved }) {
             {data.items.map((u) => (
               <tr key={u.user_id}>
                 <td>
-                  <b>{u.display_name}</b>
+                  <b id={"account-" + u.user_id}>{u.display_name}</b>
                   <p>{u.email}</p>
                 </td>
                 <td>{u.is_admin ? "Admin" : "User"}</td>
@@ -41,6 +43,7 @@ export default function UsersPage({ data, filter, find, tokens, exit, saved }) {
                 <td>
                   <button
                     className="detailsButton"
+                    aria-describedby={"account-" + u.user_id}
                     disabled={!u.user_id}
                     onClick={() => view(u)}
                   >

@@ -75,3 +75,10 @@ footer {
   background: var(--paper);
   max-width: 50%;
 }
+
+.search[role="search"] {
+  flex-wrap: wrap;
+}
+.search[role="search"] input {
+  flex: 1 1 170px;
+}

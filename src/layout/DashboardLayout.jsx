@@ -213,6 +213,8 @@ export default function DashboardLayout({ session, exit }) {
           {tab === "users" && (
             <form
               className="search row"
+              role="search"
+              aria-label="Account directory"
               onSubmit={(e) => {
                 e.preventDefault();
                 notify(null);
@@ -224,6 +226,8 @@ export default function DashboardLayout({ session, exit }) {
                 aria-label="Name or email"
                 placeholder="Search by name or email"
                 name="query"
+                autoComplete="off"
+                spellCheck={false}
                 defaultValue={filter.query}
                 maxLength={150}
               />
@@ -231,6 +235,21 @@ export default function DashboardLayout({ session, exit }) {
                 <Search />
                 Search
               </button>
+              {filter.query && (
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={(event) => {
+                    const field = event.currentTarget.form.elements.query;
+                    field.value = "";
+                    field.focus();
+                    notify(null);
+                    find(1, "");
+                  }}
+                >
+                  Clear
+                </button>
+              )}
             </form>
           )}
           {notice && (

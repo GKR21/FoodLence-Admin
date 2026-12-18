@@ -182,3 +182,17 @@
     gap: 2px;
   }
 }
+
+.recentFilters {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.recentFilters button {
+  min-height: 36px;
+  font-size: 13px;
+}
+.recentFilters [aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}

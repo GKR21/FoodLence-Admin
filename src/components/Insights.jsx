@@ -82,14 +82,12 @@ export function ScanInsights({ data }) {
 
 function RecentScans({ recent = [], open }) {
   const [outcome, select] = useState("");
+  const [flagged, setFlagged] = useState(false);
   const rows = open
     ? recent.slice(0, 4)
-    : recent.filter(
-        (r) =>
-          !outcome ||
-          (outcome === "low"
-            ? r.is_low_confidence
-            : r.safety_result === outcome),
+    : recent.filter((row) =>
+        (!outcome || row.safety_result === outcome) &&
+        (!flagged || row.is_low_confidence),
       );
   return (
     <article>
@@ -106,7 +104,6 @@ function RecentScans({ recent = [], open }) {
             <option value="safe">Safe</option>
             <option value="caution">Caution</option>
             <option value="unsafe">Unsafe</option>
-            <option value="low">Low confidence</option>
           </select>
         )}
         {open && (
@@ -115,16 +112,29 @@ function RecentScans({ recent = [], open }) {
           </button>
         )}
       </div>
-      <p>Latest {open ? 4 : 10} completed scans in this period.</p>
+      {open ? (
+        <p>Latest four completed scans in this period.</p>
+      ) : (
+        <div className="recentFilters row">
+          <button
+            className="outline"
+            aria-pressed={flagged}
+            onClick={() => setFlagged(!flagged)}
+          >
+            Low confidence only
+          </button>
+          <p role="status">{rows.length} of {recent.length} recent scans · Up to 10</p>
+        </div>
+      )}
       {!rows.length ? (
         <p className="note">
-          {outcome
-            ? "No matching scans in the latest 10."
+          {recent.length
+            ? "No matching recent scans."
             : "No completed scans in this period."}
         </p>
       ) : (
         <div className="scroll">
-          <table>
+          <table aria-label="Recent completed scans">
             <thead>
               <tr>
                 <th>Time (UTC)</th>
@@ -152,7 +162,9 @@ function RecentScans({ recent = [], open }) {
                       {r.safety_result}
                     </span>
                   </td>
-                  <td>{r.is_low_confidence ? "Yes" : "No"}</td>
+                  <td>
+                    {r.is_low_confidence == null ? "—" : r.is_low_confidence ? "Yes" : "No"}
+                  </td>
                   <td>
                     {r.processing_ms == null
                       ? "—"

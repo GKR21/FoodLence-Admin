@@ -9,7 +9,8 @@ export default function ScanActivityPage({ data }) {
   const perPage = 10;
   const start = page * perPage;
   const [key, dir] = sort;
-  const rows = [...daily].sort(
+  const [activeOnly, setActiveOnly] = useState(false);
+  const rows = daily.filter((d) => !activeOnly || d.scans > 0).sort(
     (a, b) => dir * (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0),
   );
   return (
@@ -21,8 +22,21 @@ export default function ScanActivityPage({ data }) {
           Completed scans by UTC date. Low confidence can occur with any safety
           result.
         </p>
+        <div className="recentFilters row">
+          <button
+            className="outline"
+            aria-pressed={activeOnly}
+            onClick={() => {
+              setActiveOnly(!activeOnly);
+              go(0);
+            }}
+          >
+            Hide days without scans
+          </button>
+          <p role="status">{rows.length} of {daily.length} days</p>
+        </div>
         <div className="scroll">
-          <table>
+          <table aria-label="Daily scan totals">
             <thead>
               <tr>
                 {Object.entries({
@@ -34,6 +48,7 @@ export default function ScanActivityPage({ data }) {
                   low_confidence: "Low confidence",
                 }).map(([k, name]) => (
                   <th
+                    scope="col"
                     key={k}
                     aria-sort={
                       key === k
@@ -80,6 +95,7 @@ export default function ScanActivityPage({ data }) {
             </tbody>
           </table>
         </div>
+        {!rows.length && <p className="note">No days with completed scans.</p>}
         {rows.length > perPage && (
           <footer className="row">
             <span>

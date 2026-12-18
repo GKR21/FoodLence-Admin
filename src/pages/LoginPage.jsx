@@ -20,9 +20,11 @@ export default function LoginPage({ onLogin, message }) {
     setError("");
     let session;
     try {
+      const started = Date.now();
       session = await login(fields);
-      const expiresAt = Date.now() + session.tokens.expires_in * 1000;
+      const expiresAt = started + session.tokens.expires_in * 1000;
       const overview = await getOverview(session.tokens);
+      if (Date.now() >= expiresAt) throw new Error("Expired session");
       onLogin({ ...session, overview, expiresAt });
     } catch (e) {
       if (session) logout(session.tokens).catch(() => {});

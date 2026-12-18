@@ -21,11 +21,26 @@ export function logout(tokens) {
   return api("auth/logout", tokens, { refresh_token: tokens.refresh_token });
 }
 
-export function login(fields) {
-  return api("auth/admin/login", null, {
+export async function login(fields) {
+  const session = await api("auth/admin/login", null, {
     ...fields,
     device_name: "FoodLence Admin",
   });
+  const { user, tokens } = session ?? {};
+  if (
+    typeof tokens?.access_token !== "string" || !tokens.access_token.trim() ||
+    typeof tokens.refresh_token !== "string" || !tokens.refresh_token.trim() ||
+    !Number.isSafeInteger(tokens.expires_in) || tokens.expires_in <= 0 ||
+    typeof user?.display_name !== "string" || !user.display_name.trim()
+  ) throw new Error("Invalid sign-in response");
+  if (
+    user.is_active !== true || !Array.isArray(user.roles) ||
+    user.roles.length !== 1 || user.roles[0] !== "ADMIN"
+  ) {
+    logout(tokens).catch(() => {});
+    throw Object.assign(new Error(), { status: 403 });
+  }
+  return { user: { display_name: user.display_name }, tokens };
 }
 export function getOverview(tokens, days = 7, signal) {
   return api("admin/overview?days=" + days, tokens, undefined, signal);

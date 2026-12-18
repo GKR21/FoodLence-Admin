@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
           expires_in: 3600,
           refresh_token: "fixture",
         },
-        user: { display_name: "Reviewer" },
+        user: { display_name: "Reviewer", is_active: true, roles: ["ADMIN"] },
       });
     }
     if (req.headers().authorization !== "Bearer test-only")
@@ -408,4 +408,24 @@ test("failed server sign-out is visible after the local session ends", async ({ 
   release();
   await expect(page.getByRole("alert")).toContainText("Server logout could not be confirmed");
   await expect(page.getByRole("navigation")).toHaveCount(0);
+});
+
+test("a mobile account cannot enter the console even after a malformed login success", async ({ page }) => {
+  let overview = false;
+  await page.route("**/admin/overview?*", (route) => {
+    overview = true;
+    return route.abort();
+  });
+  await page.route("**/auth/admin/login", (route) =>
+    json(route, {
+      tokens: { access_token: "test-only", refresh_token: "fixture", expires_in: 60 },
+      user: { display_name: "Member", is_active: true, roles: ["USER"] },
+    }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("member@example.test");
+  await page.locator("#password").fill("test-input");
+  await button(page, "Sign in").click();
+  await expect(page.getByRole("alert")).toHaveText("Administrator access required.");
+  expect(overview).toBe(false);
 });

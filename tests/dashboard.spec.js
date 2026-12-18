@@ -546,3 +546,19 @@ test("account search stays in POST and stale changes require a fresh confirmatio
   await expect(page.getByText("Account suspended.")).toBeVisible();
   await expect(page.getByRole("table")).toContainText("Inactive");
 });
+
+test("F1 comparisons use matching test coverage and reset on release change", async ({ page }) => {
+  await login(page);
+  await button(page, "Model quality").click();
+  const compare = page.getByLabel("Compare F1 with");
+  await compare.selectOption({ index: 1 });
+  await page.getByLabel("Search class index").fill("all purpose flour");
+  await page.getByLabel("Filter classes").selectOption("changed");
+  await expect(page.locator(".matrix tbody tr")).toContainText("100.00 pp");
+  await page.getByLabel("Search class index").clear();
+  await page.getByLabel("Filter classes").selectOption("missing");
+  await expect(page.locator(".matrix tbody td:last-child").first()).toHaveText("—");
+  await page.locator(".versions button").nth(1).click();
+  await expect(compare).toHaveValue("");
+  await expect(page.getByLabel("Filter classes")).toHaveValue("all");
+});

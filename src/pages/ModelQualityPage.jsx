@@ -13,9 +13,25 @@ import { percent, utc } from "../utils/format";
 function Matrix({ model }) {
   const [query, search] = useState("");
   const [coverage, setCoverage] = useState("all");
+  const [compare, setCompare] = useState("");
+  const options = reports.filter((r) =>
+    r.version !== model.version && r.testHash && r.testHash === model.testHash,
+  );
+  const baseline = options.find((r) => r.version === compare);
+  const scores = new Map(baseline?.index.map((c) => [c.slug, c]));
+  function delta(row) {
+    const previous = scores.get(row.slug);
+    if (!row.support || previous?.support !== row.support ||
+        !Number.isFinite(row.f1) || !Number.isFinite(previous.f1)) return null;
+    return (row.f1 - previous.f1) * 100;
+  }
   const term = query.trim().toLowerCase().replaceAll(" ", "_");
   const rows = model.index.filter((c) => {
     if (!c.slug.includes(term) && String(c.index) !== term) return false;
+    if (coverage === "changed") {
+      const difference = delta(c);
+      return difference !== null && difference !== 0;
+    }
     if (coverage === "missing") return c.support === 0;
     if (coverage === "errors")
       return c.support > 0 && Number.isFinite(c.f1) && c.f1 < 1;
@@ -55,8 +71,28 @@ function Matrix({ model }) {
               <option value="all">All classes</option>
               <option value="errors">F1 below 100%, lowest first</option>
               <option value="missing">No test examples</option>
+              {baseline && <option value="changed">Changed F1</option>}
+            </select>
+            <select
+              aria-label="Compare F1 with"
+              value={compare}
+              onChange={(e) => {
+                setCompare(e.target.value);
+                if (coverage === "changed") setCoverage("all");
+              }}
+            >
+              <option value="">Compare F1 with…</option>
+              {options.map((r) => (
+                <option value={r.version} key={r.version}>v{r.release}</option>
+              ))}
             </select>
           </div>
+          {baseline && (
+            <p>
+              F1 change from v{baseline.release} to v{model.release} in percentage
+              points. Only classes with equal, nonzero support are compared.
+            </p>
+          )}
           <p role="status">
             {rows.length} of {model.index.length} classes
           </p>
@@ -72,6 +108,7 @@ function Matrix({ model }) {
                   <th aria-sort={coverage === "errors" ? "ascending" : "none"}>
                     F1
                   </th>
+                  {baseline && <th scope="col">F1 change</th>}
                 </tr>
               </thead>
               <tbody>
@@ -83,6 +120,9 @@ function Matrix({ model }) {
                     {["precision", "recall", "f1"].map((k) => (
                       <td key={k}>{c.support ? percent(c[k]) : "—"}</td>
                     ))}
+                    {baseline && (
+                      <td>{delta(c) == null ? "—" : delta(c).toFixed(2) + " pp"}</td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -252,7 +292,7 @@ export default function ModelQualityPage() {
           </table>
         </div>
       </article>
-      <Matrix model={m} />
+      <Matrix key={m.version} model={m} />
     </>
   );
 }

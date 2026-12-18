@@ -717,3 +717,76 @@ test("a delayed sign-out failure cannot replace a newer administrator session", 
   await expect(button(page, "Review")).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+test("recent scan filters intersect and daily paging resets when empty days are hidden", async ({ page }) => {
+  await login(page);
+  await page.route("**/admin/overview?*", (route) => {
+    const daily = Array.from({ length: 14 }, (_, i) => ({
+      day: "2026-10-" + String(i + 12).padStart(2, "0"),
+      scans: i === 13 ? 3 : 0,
+      safe: i === 13 ? 2 : 0, unsafe: 0, caution: i === 13 ? 1 : 0,
+      low_confidence: i === 13 ? 2 : 0,
+    }));
+    return json(route, {
+      as_of: now, daily, ingredients: [],
+      recent: [
+        { scanned_at: now, safety_result: "safe", is_low_confidence: true, processing_ms: 19 },
+        { scanned_at: now, safety_result: "safe", is_low_confidence: false, processing_ms: 31 },
+        { scanned_at: now, safety_result: "caution", is_low_confidence: true, processing_ms: 57 },
+      ],
+    });
+  });
+  await button(page, "Scan activity").click();
+  await page.getByLabel("Date range").selectOption("14");
+  await expect(page.locator(".periodSource")).toContainText("2026-10-12 00:00 to 2026-10-25 10:00 UTC");
+  await page.getByLabel("Filter recent scans").selectOption("safe");
+  await button(page, "Low confidence only").click();
+  const recent = page.getByRole("table", { name: "Recent completed scans" });
+  await expect(recent.locator("tbody tr")).toHaveCount(1);
+  await expect(recent).toContainText("19 ms");
+  await button(page, "Next").click();
+  await expect(page.locator("footer")).toContainText("11–14 of 14");
+  await button(page, "Hide days without scans").click();
+  await expect(page.getByRole("table", { name: "Daily scan totals" })).toContainText("2026-10-25");
+  await expect(page.locator("footer")).toHaveCount(0);
+});
+
+test("a failed rejection cannot leak diagnostics or report success", async ({ page }) => {
+  await page.route("**/feedback/*/review", (route) =>
+    json(route, { error: { details: "private database exception" } }, 500),
+  );
+  await review(page);
+  await button(page, "Reject report").click();
+  await page.getByLabel("Review reason").fill("Insufficient information");
+  await button(page, "Check decision").click();
+  await button(page, "Save review").click();
+  await expect(page.getByRole("alert")).toContainText("Could not confirm");
+  await expect(page.locator("body")).not.toContainText("private database exception");
+  await expect(page.locator("body")).not.toContainText("was rejected");
+  await expect(button(page, "Review")).toBeVisible();
+});
+
+test("tablet additive filters combine category and concern level", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.route("**/admin/kb", (route) =>
+    json(route, {
+      categories: [{ id: 1, name: "Thickener" }, { id: 2, name: "Colour" }],
+      groups: [],
+      ingredients: [1, 2, 3].map((id) => ({
+        name: "Item " + id, ingredient_id: String(id), kind: "additive",
+        category: id === 3 ? 2 : 1, concern: id === 1 ? 1 : 2,
+        is_active: true, aliases: [], links: [],
+      })),
+    }),
+  );
+  await login(page);
+  await button(page, "Open navigation").click();
+  await button(page, "Additives").click();
+  await page.getByLabel("Filter catalog").selectOption("1");
+  await page.getByLabel("Concern level").selectOption("2");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.getByRole("table")).toContainText("Item 2");
+  await button(page, "Clear filters").click();
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

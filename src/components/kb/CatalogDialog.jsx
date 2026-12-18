@@ -242,6 +242,7 @@ export default function CatalogDialog({
   data,
   tokens,
   saved,
+  refresh,
   exit,
   close,
 }) {
@@ -252,6 +253,7 @@ export default function CatalogDialog({
   const [current, choose] = useState(null);
   const [change, review] = useState(null);
   const [error, fail] = useState("");
+  const [needsRefresh, setNeedsRefresh] = useState(false);
   const [busy, lock] = useState(false);
   const ref = useRef(null);
   const id = item.ingredient_id;
@@ -276,6 +278,16 @@ export default function CatalogDialog({
   function prepare(e) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget));
+    for (const key of Object.keys(f)) {
+      f[key] = f[key].trim();
+      if (!f[key] || (key === "note" && f[key].length < 5)) {
+        fail(key === "note"
+          ? "Enter at least five characters of evidence."
+          : "Complete each required field with more than spaces.");
+        e.currentTarget.elements.namedItem(key)?.focus();
+        return;
+      }
+    }
     const mapping = {
       group: current?.group || Number(f.group),
       certainty: f.certainty,
@@ -309,7 +321,7 @@ export default function CatalogDialog({
     preview({ ...body, action: "create", slug: f.slug, name: f.name, kind });
   }
   async function confirm() {
-    if (busy) return;
+    if (busy || needsRefresh) return;
     lock(true);
     try {
       await saveKnowledge(tokens, {
@@ -321,9 +333,10 @@ export default function CatalogDialog({
     } catch (e) {
       if ([401, 403].includes(e.status))
         return exit("Access expired or revoked.");
+      setNeedsRefresh(![400, 422].includes(e.status));
       fail(
         e.status === 409
-          ? "Duplicate or outdated record. Check your values or close and refresh the catalog."
+          ? "Duplicate or outdated record. Reload the catalog and check the current values."
           : [400, 404, 422].includes(e.status)
             ? "Check required fields, slug, codes and relationships. Protected mappings cannot be removed."
             : "Unable to confirm the change. Refresh before retrying.",
@@ -362,6 +375,7 @@ export default function CatalogDialog({
                 key={s}
                 aria-pressed={section === s}
                 onClick={() => {
+                  fail("");
                   select(s);
                   choose(null);
                 }}
@@ -459,7 +473,10 @@ export default function CatalogDialog({
             </>
           )}
           {(section !== "Allergens" || available.length > 0) && (
-            <button className="primary">Review change</button>
+            <>
+              {error && !change && <p role="alert">{error}</p>}
+              <button className="primary">Review change</button>
+            </>
           )}
         </form>
       </div>
@@ -468,17 +485,23 @@ export default function CatalogDialog({
           <Review change={change} data={data} />
           {error && <p role="alert">{error}</p>}
           <div className="row">
-            <button
-              className="outline"
-              disabled={busy}
-              onClick={() => preview(null)}
-            >
-              Back
-            </button>
-            <button className="primary" disabled={busy} onClick={confirm}>
-              <ShieldCheck />
-              {busy ? "Saving…" : "Confirm and save"}
-            </button>
+            {needsRefresh ? (
+              <button className="primary" onClick={refresh}>Reload catalog</button>
+            ) : (
+              <>
+                <button
+                  className="outline"
+                  disabled={busy}
+                  onClick={() => preview(null)}
+                >
+                  Back
+                </button>
+                <button className="primary" disabled={busy} onClick={confirm}>
+                  <ShieldCheck />
+                  {busy ? "Saving…" : "Confirm and save"}
+                </button>
+              </>
+            )}
           </div>
         </>
       )}

@@ -45,7 +45,7 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
           fail("Unable to load the knowledge base. Check the API and refresh.");
       });
     return () => controller.abort();
-  }, [tab, revision, refresh, trail]);
+  }, [tab, revision, refresh, trail, tokens, exit]);
   if (error) return <article role="alert">{error}</article>;
   if (tab === "history")
     return <ChangeHistory data={data} trail={trail} history={history} />;
@@ -344,6 +344,10 @@ export default function KnowledgePage({ tab, tokens, exit, revision }) {
           data={data}
           tokens={tokens}
           saved={saved}
+          refresh={() => {
+            open(null);
+            bump((n) => n + 1);
+          }}
           exit={exit}
           close={() => open(null)}
         />

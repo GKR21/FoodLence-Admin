@@ -565,3 +565,47 @@ test("F1 comparisons use matching test coverage and reset on release change", as
   await expect(compare).toHaveValue("");
   await expect(page.getByLabel("Filter classes")).toHaveValue("all");
 });
+
+test("a catalog conflict requires reloading and reviewing a new revision", async ({ page }) => {
+  let version = 1;
+  const ingredient = {
+    ingredient_id: "demo", name: "Milk", slug: "milk", kind: "neutral",
+    aliases: [], links: [], is_active: true, explanation: "Original text",
+  };
+  await page.route("**/admin/kb", (route) =>
+    json(route, { ingredients: [ingredient], groups: [], categories: [], version }),
+  );
+  await page.route("**/admin/kb/changes", (route) => {
+    const payload = route.request().postDataJSON();
+    expect(payload.confirmed).toBe(true);
+    expect(payload.version).toBe(version);
+    expect(payload.change.explanation).toBe("Updated record");
+    version++;
+    if (version === 2) {
+      ingredient.explanation = "Concurrent edit";
+      return json(route, {}, 409);
+    }
+    return json(route, { version });
+  });
+  await login(page);
+  await button(page, "Ingredients").click();
+  for (const attempt of [1, 2]) {
+    await button(page, "Manage").click();
+    const explanation = page.getByLabel("Explanation");
+    if (attempt === 1) {
+      await explanation.fill("    ");
+      await button(page, "Review change").click();
+      await expect(page.getByRole("alert")).toContainText("spaces");
+    } else {
+      await expect(explanation).toHaveValue("Concurrent edit");
+    }
+    await explanation.fill("  Updated record  ");
+    await button(page, "Review change").click();
+    await button(page, "Confirm and save").click();
+    if (attempt === 1) {
+      await expect(button(page, "Confirm and save")).toHaveCount(0);
+      await button(page, "Reload catalog").click();
+    }
+  }
+  await expect(page.getByText(/Change saved/)).toBeVisible();
+});

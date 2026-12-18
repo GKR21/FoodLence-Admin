@@ -5,6 +5,7 @@ async function api(path, tokens, body, signal) {
     method: body ? "POST" : "GET",
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     redirect: "error",
+    credentials: "omit",
     cache: "no-store",
     headers: {
       ...(tokens && { Authorization: "Bearer " + tokens.access_token }),
@@ -102,6 +103,7 @@ export async function reviewFeedback(tokens, id, body) {
 export async function getReadiness(signal) {
   const response = await fetch(apiOrigin + "/health/ready", {
     signal,
+    redirect: "error",
     cache: "no-store",
     credentials: "omit",
   });
